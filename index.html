@@ -1,0 +1,2712 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>營會工具箱</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --c-dark:#444;--c-blue:#BFD7EA;--c-yellow:#f6c555;
+  --c-green:#629460;--c-teal:#4e937a;
+  --c-blue-light:#e8f2f9;--c-teal-light:#dff0eb;--c-yellow-light:#fef6de;
+  --c-mentor-bg:#3a5a4a;--c-mentor-light:#d0e8de;
+  --c-boy:#2563a8;--c-boy-light:#dbeafe;--c-boy-mid:#93b8e0;
+  --c-girl:#b5446e;--c-girl-light:#fce7f0;--c-girl-mid:#e4a8c0;
+}
+body{font-family:system-ui,sans-serif;background:#f5f5f5;min-height:100vh}
+/* header */
+.app-header{background:var(--c-dark);padding:12px 20px;display:flex;align-items:center;gap:10px}
+.app-header img{width:26px;height:26px;object-fit:contain}
+.app-header h1{font-size:15px;font-weight:500;color:#fff;flex:1}
+.header-mode{font-size:11px;color:rgba(255,255,255,.5)}
+.btn-home{font-size:11px;padding:3px 10px;border:1px solid rgba(255,255,255,.4);border-radius:5px;background:transparent;color:rgba(255,255,255,.8);cursor:pointer}
+.btn-home:hover{background:rgba(255,255,255,.1)}
+/* 首頁 */
+#pageHome{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 0;min-height:calc(100vh - 50px)}
+.home-title{font-size:22px;font-weight:600;color:var(--c-dark);margin-bottom:6px}
+.home-sub{font-size:13px;color:#888;margin-bottom:48px}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:520px;width:100%}
+@media(max-width:480px){.mode-cards{grid-template-columns:1fr}}
+.mode-card{border-radius:16px;padding:32px 24px;cursor:pointer;transition:transform .15s,box-shadow .15s;text-align:center;border:2px solid transparent;user-select:none}
+.mode-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.mode-card.group{background:var(--c-teal-light);border-color:var(--c-teal)}
+.mode-card.dorm{background:var(--c-boy-light);border-color:var(--c-boy)}
+.mode-card.group:hover{background:#c9e8df}
+.mode-card.dorm:hover{background:#c7dbf5}
+.mc-icon{font-size:40px;margin-bottom:14px}
+.mc-title{font-size:17px;font-weight:700;color:var(--c-dark);margin-bottom:6px}
+.mc-desc{font-size:12px;color:#666;line-height:1.6}
+/* page show/hide */
+.page{display:none}.page.active{display:block}
+/* shared upload */
+.upload-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:540px){.upload-row{grid-template-columns:1fr}}
+.upload-section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:#888;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.dot-s{background:var(--c-teal)}.dot-m{background:var(--c-mentor-bg)}.dot-r{background:#7c5cbf}
+.upload-zone{border:2px dashed var(--c-teal);border-radius:12px;padding:1.6rem 1.2rem;text-align:center;background:var(--c-teal-light);cursor:pointer;transition:.15s}
+.upload-zone.mzone{border-color:var(--c-mentor-bg);background:var(--c-mentor-light)}
+.upload-zone.rzone{border-color:#7c5cbf;background:#f0ecfb}
+.upload-zone:hover,.upload-zone.drag-active{background:#c9e8df;border-color:var(--c-green)}
+.upload-zone.mzone:hover,.upload-zone.mzone.drag-active{background:#b5d8ca;border-color:var(--c-mentor-bg)}
+.upload-zone.rzone:hover,.upload-zone.rzone.drag-active{background:#e2daf5;border-color:#5b3fa0}
+.upload-zone .icon{font-size:24px;margin-bottom:5px;color:var(--c-teal)}
+.upload-zone.mzone .icon{color:var(--c-mentor-bg)}.upload-zone.rzone .icon{color:#7c5cbf}
+.upload-zone b{font-size:13px;font-weight:500;color:var(--c-dark);display:block;margin-bottom:2px}
+.upload-zone p{font-size:11px;color:#666}
+.file-loaded{font-size:11px;font-weight:500;margin-top:5px;color:var(--c-teal)}
+.mzone .file-loaded{color:var(--c-mentor-bg)}.rzone .file-loaded{color:#7c5cbf}
+/* colmap */
+.colmap-wrap{background:#f7f7f7;border:1px solid #e0e0e0;border-radius:10px;padding:14px;margin-top:12px}
+.colmap-title{font-size:13px;font-weight:600;color:var(--c-dark);margin-bottom:3px}
+.colmap-sub{font-size:11px;color:#888;margin-bottom:10px}
+.col-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px;margin-bottom:12px}
+.col-map label{font-size:11px;color:#666;display:block;margin-bottom:3px;font-weight:500}
+.col-map select{font-size:12px;width:100%;padding:4px 6px;border:1px solid #ccc;border-radius:6px;background:#fff}
+/* buttons */
+.btn-confirm{background:var(--c-teal);color:#fff;border:none;border-radius:8px;font-size:13px;padding:8px 22px;cursor:pointer;font-weight:500}
+.btn-confirm:hover{background:var(--c-green)}
+.btn-skip{background:#fff;color:var(--c-dark);border:1.5px solid #ccc;border-radius:8px;font-size:12px;padding:7px 16px;cursor:pointer;font-weight:500}
+.btn-skip:hover{background:#f5f5f5}
+/* main bar */
+.main-bar{background:var(--c-blue);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--c-dark);flex-wrap:wrap;gap:6px}
+.main-bar .filename{font-size:12px;color:var(--c-dark);font-weight:500}
+.btn-reset{font-size:12px;padding:4px 12px;border:1.5px solid var(--c-dark);border-radius:6px;background:#fff;color:var(--c-dark);cursor:pointer;font-weight:500}
+.main-body{padding:14px 20px}
+/* stats / filters */
+.info-box{padding:10px 14px;border-radius:8px;background:var(--c-yellow-light);border-left:4px solid var(--c-yellow);font-size:12px;color:var(--c-dark);margin-bottom:12px;line-height:1.6}
+.info-box b{color:var(--c-green)}
+.stats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.stat{background:#fff;border:1px solid #ddd;border-radius:6px;padding:4px 10px;font-size:12px;color:#555}
+.stat b{color:var(--c-dark);font-weight:600}
+.stat.hl{background:var(--c-yellow-light);border-color:var(--c-yellow)}.stat.hl b{color:#9a6800}
+.stat.ms{background:var(--c-mentor-light);border-color:var(--c-mentor-bg)}.stat.ms b{color:var(--c-mentor-bg)}
+.stat.boy{background:var(--c-boy-light);border-color:var(--c-boy-mid)}.stat.boy b{color:var(--c-boy)}
+.stat.girl{background:var(--c-girl-light);border-color:var(--c-girl-mid)}.stat.girl b{color:var(--c-girl)}
+.filter-bar{background:var(--c-blue-light);border:1px solid var(--c-blue);border-radius:8px;padding:8px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.filter-bar label{font-size:11px;font-weight:500;background:var(--c-yellow);color:var(--c-dark);padding:2px 7px;border-radius:4px}
+.filter-bar select{font-size:12px;padding:3px 7px;border:1px solid #bbb;border-radius:6px;background:#fff}
+.display-bar{background:#fff;border:1px solid var(--c-blue);border-radius:8px;padding:7px 12px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-bottom:10px}
+.display-bar .db-label{font-size:11px;font-weight:600;color:var(--c-dark);margin-right:4px}
+.display-bar label{display:flex;align-items:center;gap:4px;font-size:11px;color:#555;cursor:pointer}
+.display-bar input[type=checkbox]{width:13px;height:13px;accent-color:var(--c-teal)}
+.display-bar label:has(input:checked){color:var(--c-teal);font-weight:500}
+/* legend / section */
+.legend{display:flex;gap:14px;font-size:11px;color:#666;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.lbox{width:10px;height:10px;display:inline-block;border-radius:2px;vertical-align:middle;margin-right:3px}
+.section-label{font-size:12px;font-weight:600;color:var(--c-dark);margin:10px 0 5px;display:flex;align-items:center;gap:6px}
+.badge{font-size:11px;padding:1px 7px;border-radius:10px;font-weight:500}
+.badge-n{background:var(--c-blue);color:var(--c-dark)}
+.badge-m{background:var(--c-mentor-light);color:var(--c-mentor-bg)}
+.badge-b{background:var(--c-boy-light);color:var(--c-boy)}
+.badge-g{background:var(--c-girl-light);color:var(--c-girl)}
+/* pool */
+.pool{display:flex;flex-wrap:wrap;gap:5px;min-height:52px;border:2px dashed #ccc;border-radius:10px;padding:7px;background:#fafafa}
+.pool.tp{border-color:var(--c-blue);background:var(--c-blue-light)}
+.pool.mp{border-color:var(--c-mentor-bg);background:var(--c-mentor-light)}
+.pool.bp{border-color:var(--c-boy-mid);background:var(--c-boy-light)}
+.pool.gp{border-color:var(--c-girl-mid);background:var(--c-girl-light)}
+.pool.drag-over{opacity:.75;border-style:solid}
+/* strategy collapsible */
+.strategy-wrap{border:1.5px solid var(--c-teal);border-radius:10px;background:var(--c-teal-light);margin:10px 0;overflow:hidden}
+.strategy-header{display:flex;align-items:center;padding:11px 14px;cursor:pointer;user-select:none;gap:8px}
+.strategy-header:hover{background:rgba(0,0,0,.03)}
+.sw-label{font-size:12px;font-weight:600;color:var(--c-dark);flex:1}
+.toggle-icon{font-size:11px;color:var(--c-teal);transition:transform .2s}
+.toggle-icon.open{transform:rotate(180deg)}
+.strategy-body{padding:0 14px 12px;border-top:1px solid #cce4db}
+.strategy-body.collapsed{display:none}
+.strategy-inner{padding-top:10px}
+/* group strategy (checklist) */
+.strategy-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+@media(max-width:500px){.strategy-cols{grid-template-columns:1fr}}
+.scol{background:#fff;border:1px solid var(--c-blue);border-radius:8px;padding:9px 12px}
+.scol-title{font-size:11px;font-weight:600;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.pill{font-size:10px;padding:1px 7px;border-radius:8px;font-weight:600}
+.pill-s{background:#dff0eb;color:#2a6b57}.pill-g{background:#e8f2f9;color:#1a4f6e}
+.scol-items{display:flex;flex-direction:column;gap:5px}
+.sc-item{display:flex;align-items:center;gap:7px;padding:4px 6px;border-radius:6px;cursor:pointer;transition:background .1s}
+.sc-item:hover{background:#f5f5f5}
+.sc-item input[type=checkbox]{width:14px;height:14px;flex-shrink:0;accent-color:var(--c-teal);cursor:pointer}
+.sc-item-text{font-size:12px;color:var(--c-dark)}.sc-item-note{font-size:10px;color:#999;margin-left:auto;white-space:nowrap}
+.sc-item:has(input:checked) .sc-item-text{color:var(--c-teal);font-weight:500}
+.sc-item.disabled{opacity:.4;pointer-events:none}
+.strategy-hint{font-size:11px;color:var(--c-teal);padding-top:6px;border-top:1px solid #cce4db;min-height:16px}
+.run-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn-run{background:var(--c-teal);color:#fff;border:none;border-radius:7px;font-size:12px;padding:7px 18px;cursor:pointer;font-weight:500}
+.btn-run:hover{background:var(--c-green)}
+.btn-run-alt{background:var(--c-mentor-bg);color:#fff;border:none;border-radius:7px;font-size:12px;padding:7px 18px;cursor:pointer;font-weight:500}
+.btn-run-alt:hover{background:#2e4a3a}
+.run-note{font-size:11px;color:#888}
+.num-wrap{display:flex;align-items:center;gap:5px}
+.num-wrap span{font-size:12px;color:var(--c-dark);font-weight:500}
+.num-wrap input[type=number]{width:52px;padding:4px 7px;border:1.5px solid var(--c-teal);border-radius:6px;font-size:13px;font-weight:600;color:var(--c-dark);text-align:center;background:#fff}
+/* dorm sort list */
+.sort-list{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.sort-item{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #ddd;border-radius:8px;padding:6px 10px;user-select:none}
+.sort-item.avail{cursor:default}
+.sort-item.unavail{opacity:.4}
+.sort-item.dragging-s{opacity:.35;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.sort-item.dragover-s{border-color:var(--c-teal);background:var(--c-teal-light)}
+.sort-handle{cursor:grab;color:#bbb;font-size:15px;flex-shrink:0;line-height:1}
+.sort-handle:active{cursor:grabbing}
+.sort-num{font-size:10px;font-weight:700;color:#fff;background:var(--c-teal);border-radius:50%;width:17px;height:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sort-num.off{background:#ccc}
+.sort-label{font-size:12px;font-weight:600;color:var(--c-dark);flex:1;white-space:nowrap}
+.sort-mode{display:flex;border:1px solid #ddd;border-radius:6px;overflow:hidden;flex-shrink:0}
+.sort-mode button{font-size:10px;padding:3px 9px;border:none;background:#f5f5f5;color:#999;cursor:pointer;font-weight:600;line-height:1.4}
+.sort-mode button.act-g{background:#e8f2f9;color:#1a4f6e}
+.sort-mode button.act-s{background:#dff0eb;color:#2a6b57}
+.sort-toggle{width:34px;height:18px;border-radius:9px;border:none;cursor:pointer;position:relative;flex-shrink:0;transition:background .2s}
+.sort-toggle.ton{background:var(--c-teal)}.sort-toggle.toff{background:#ccc}
+.sort-toggle::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .2s}
+.sort-toggle.ton::after{transform:translateX(16px)}
+/* group section */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px;padding-top:12px;border-top:2px solid var(--c-blue);flex-wrap:wrap;gap:8px}
+.section-header span{font-size:12px;font-weight:600;color:var(--c-dark)}
+.btn-add{background:var(--c-green);color:#fff;border:none;border-radius:7px;font-size:12px;padding:5px 14px;cursor:pointer;font-weight:500}
+.btn-add:hover{background:var(--c-teal)}
+/* group cards */
+.view-tabs{display:inline-flex;gap:0;margin:0 10px}
+.vtab{border:1px solid #bbb;background:#fff;padding:4px 12px;font-size:12px;cursor:pointer;color:#555}
+.vtab:first-child{border-radius:6px 0 0 6px}.vtab:last-child{border-radius:0 6px 6px 0;border-left:none}
+.vtab.on{background:var(--c-dark);color:#fff;border-color:var(--c-dark)}
+.stats-bar{display:flex;align-items:center;gap:8px;font-size:12px;margin:6px 0 8px;flex-wrap:wrap}
+.stat-table{width:100%;border-collapse:collapse;font-size:12px;background:#fff}
+.stat-table th,.stat-table td{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+.stat-table th{background:var(--c-dark);color:#fff;font-weight:500;white-space:nowrap}
+.stat-table td.num{text-align:center;white-space:nowrap}
+.stat-table .gb{color:var(--c-boy);font-weight:700}
+.stat-table .gg{color:var(--c-girl);font-weight:700}
+.stat-table tr.unas td{background:#fff8e6}
+.stat-table tr.tot td{background:#f2f2f2;font-weight:600}
+.st-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--c-blue);border-radius:8px;overflow:hidden;font-size:12px}
+.st-table th{background:#eef5f2;color:#4e937a;font-weight:600;text-align:left;padding:6px 10px;font-size:11px}
+.st-table td{padding:5px 10px;border-top:1px solid #eee;vertical-align:middle}
+.st-table select{font-size:12px;padding:4px 6px;border:1px solid #cdd8d3;border-radius:6px;background:#fff;min-width:210px}
+.st-table tr.on td{background:#f3faf6}
+.st-table tr.off td{opacity:.5}
+.st-fixed td{background:#fafafa;color:#666}
+.mv-btn{border:1px solid #cdd8d3;background:#fff;color:#4e937a;border-radius:4px;font-size:9px;padding:2px 5px;cursor:pointer;line-height:1}
+.mv-btn:hover{background:#e3f0ea}
+.note-pill{font-size:9px;margin-left:3px}
+.groups-grid.horiz{display:flex;overflow-x:auto;align-items:flex-start;padding-bottom:10px}
+.groups-grid.horiz .group-col{flex:0 0 230px;min-width:230px}
+.move-menu{position:fixed;z-index:3000;background:#fff;border:1px solid #bbb;border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.2);max-height:60vh;overflow:auto;padding:4px;font-size:12px;min-width:150px}
+.move-menu .mm-title{padding:4px 8px;color:#888;font-size:11px;border-bottom:1px solid #eee;margin-bottom:2px}
+.move-menu button{display:flex;width:100%;justify-content:space-between;gap:12px;padding:5px 8px;border:none;background:none;text-align:left;cursor:pointer;border-radius:5px;font-size:12px}
+.move-menu button:hover{background:#eef5f2}
+.move-menu button.cur{color:#aaa;cursor:default}
+.groups-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.group-col{border:1.5px solid var(--c-blue);border-radius:10px;background:#fff;overflow:hidden}
+.group-col:hover{border-color:var(--c-teal)}
+.group-header{background:var(--c-teal);padding:7px 10px;display:flex;align-items:center;gap:6px}
+.group-header span[contenteditable]{flex:1;font-size:13px;font-weight:500;color:#fff;outline:none;min-width:0}
+.group-header span[contenteditable]:focus{background:rgba(255,255,255,.2);border-radius:3px;padding:0 3px}
+.group-count{font-size:11px;background:rgba(255,255,255,.25);color:#fff;padding:2px 7px;border-radius:10px;white-space:nowrap}
+.new-badge-grp{font-size:10px;padding:1px 6px;border-radius:8px;background:var(--c-yellow);color:var(--c-dark);font-weight:600}
+.del-btn{font-size:11px;padding:2px 7px;border:1px solid rgba(255,255,255,.5);border-radius:5px;background:transparent;color:#fff;cursor:pointer}
+.del-btn:hover{background:rgba(255,255,255,.2)}
+.group-body{min-height:60px;padding:7px;display:flex;flex-wrap:wrap;gap:4px}
+.group-body.drag-over{background:var(--c-teal-light)}
+.mentor-divider{background:var(--c-mentor-bg);padding:5px 10px;display:flex;align-items:center;gap:6px}
+.mentor-divider-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.85);letter-spacing:.3px}
+.mentor-divider-count{font-size:10px;background:rgba(255,255,255,.2);color:#fff;padding:1px 6px;border-radius:8px}
+.mentor-body{min-height:28px;padding:5px 7px;display:flex;flex-wrap:wrap;gap:3px;background:var(--c-mentor-light)}
+.mentor-body.drag-over{background:#9fc9b5}
+/* chip */
+.chip{display:inline-flex;flex-direction:column;padding:4px 8px;border-radius:7px;border:1px solid #ddd;background:#fff;cursor:grab;font-size:11px;gap:1px;user-select:none;transition:box-shadow .1s}
+.chip:hover{box-shadow:0 1px 4px rgba(0,0,0,.12)}.chip:active{cursor:grabbing;opacity:.5}
+.chip .cn{font-weight:600;font-size:12px;color:var(--c-dark);display:flex;align-items:center;gap:3px}
+.chip .cm{color:#777;font-size:10px;line-height:1.3}
+.chip[data-g="男"]{border-left:3px solid var(--c-boy);border-radius:0 7px 7px 0}
+.chip[data-g="女"]{border-left:3px solid var(--c-girl);border-radius:0 7px 7px 0}
+.chip.dragging{opacity:.3}
+.chip.is-mentor{background:#e8f3ee;border-color:#9fcdb5}
+.new-pill{display:inline-block;font-size:9px;padding:0 5px;border-radius:7px;background:var(--c-yellow);color:var(--c-dark);font-weight:600;margin-left:2px;vertical-align:middle}
+.mentor-pill{display:inline-block;font-size:9px;padding:0 5px;border-radius:7px;background:var(--c-mentor-bg);color:#fff;font-weight:600;margin-left:2px;vertical-align:middle}
+/* capacity */
+.capacity-wrap{background:#fff;border:1.5px solid var(--c-blue);border-radius:10px;padding:12px 16px;margin-top:12px}
+.capacity-title{font-size:12px;font-weight:600;color:var(--c-dark);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.capacity-grid{display:flex;flex-wrap:wrap;gap:8px}
+.cap-item{display:flex;align-items:center;gap:6px;background:#f9f9f9;border:1px solid #e0e0e0;border-radius:8px;padding:6px 10px}
+.cap-label{font-size:12px;color:var(--c-dark);font-weight:500;white-space:nowrap}
+.cap-gender{font-size:11px;padding:1px 6px;border-radius:4px;font-weight:600;margin-right:2px}
+.cap-gm{background:var(--c-boy-light);color:var(--c-boy)}
+.cap-gf{background:var(--c-girl-light);color:var(--c-girl)}
+.cap-item input[type=number]{width:44px;padding:3px 5px;border:1.5px solid var(--c-teal);border-radius:5px;font-size:13px;font-weight:600;color:var(--c-dark);text-align:center;background:#fff}
+.cap-unit{font-size:11px;color:#888}
+/* dorm room cards */
+.pool-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:560px){.pool-row{grid-template-columns:1fr}}
+.rooms-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media(max-width:640px){.rooms-cols{grid-template-columns:1fr}}
+.rooms-col-hd{font-size:12px;font-weight:700;padding:6px 10px;border-radius:8px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.rooms-col-hd.boy{background:var(--c-boy);color:#fff}
+.rooms-col-hd.girl{background:var(--c-girl);color:#fff}
+.col-count{font-size:11px;background:rgba(255,255,255,.25);padding:1px 8px;border-radius:10px;font-weight:500}
+.rooms-grid{display:flex;flex-direction:column;gap:8px}
+.btn-add-boy{background:var(--c-boy);color:#fff;border:none;border-radius:7px;font-size:11px;padding:4px 12px;cursor:pointer;font-weight:500}
+.btn-add-boy:hover{background:#1a4f8c}
+.btn-add-girl{background:var(--c-girl);color:#fff;border:none;border-radius:7px;font-size:11px;padding:4px 12px;cursor:pointer;font-weight:500}
+.btn-add-girl:hover{background:#8c2d54}
+.room-card{border-radius:10px;border:1.5px solid #ddd;background:#fff;overflow:hidden}
+.room-card.bcard{border-color:var(--c-boy-mid)}.room-card.gcard{border-color:var(--c-girl-mid)}
+.room-card:hover{border-color:var(--c-teal)}
+.room-head{padding:6px 10px;display:flex;align-items:center;gap:6px}
+.room-head.boy{background:var(--c-boy)}.room-head.girl{background:var(--c-girl)}
+.room-name-input{flex:1;font-size:13px;font-weight:600;color:#fff;background:transparent;border:none;outline:none;min-width:0;cursor:text}
+.room-name-input:focus{background:rgba(255,255,255,.2);border-radius:3px;padding:0 3px}
+.room-cap-badge{font-size:11px;background:rgba(255,255,255,.25);color:#fff;padding:2px 8px;border-radius:10px;white-space:nowrap}
+.room-cap-badge.full{background:rgba(255,160,0,.7)}.room-cap-badge.over{background:rgba(200,30,30,.8)}
+.room-body{min-height:44px;padding:6px;display:flex;flex-wrap:wrap;gap:4px}
+.room-body.dob{background:var(--c-boy-light)}.room-body.dog{background:var(--c-girl-light)}
+/* download */
+.download-bar{margin-top:14px;padding:12px 0 0;border-top:2px solid var(--c-blue);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.btn-dl{color:#fff;border:none;border-radius:8px;font-size:13px;padding:9px 20px;cursor:pointer;font-weight:500}
+.btn-dl.dark{background:var(--c-dark)}.btn-dl.dark:hover{background:#2a2a2a}
+.btn-dl.outline{background:#fff;color:var(--c-dark);border:1.5px solid var(--c-dark)}
+.btn-dl.outline:hover{background:#f0f0f0}
+.btn-dl.boy{background:var(--c-boy)}.btn-dl.boy:hover{background:#1a4f8c}
+.btn-dl.girl{background:var(--c-girl)}.btn-dl.girl:hover{background:#8c2d54}
+.dl-note{font-size:12px;color:#888}.dl-note.warn{color:#c07000;font-weight:500}
+
+/* 寢室組成描述 */
+.room-desc{font-size:10px;color:#888;padding:3px 10px 4px;background:#fafafa;border-bottom:1px solid #eee;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── 首頁說明 ── */
+.home-wrap{display:flex;flex-direction:column;align-items:center;width:100%;max-width:640px;padding:0 20px}
+.home-logo{font-size:36px;margin-bottom:4px}
+.home-title{font-size:24px;font-weight:700;color:var(--c-dark);margin-bottom:6px;text-align:center}
+.home-tagline{font-size:13px;color:#888;margin-bottom:28px;text-align:center;line-height:1.6}
+.home-steps{display:flex;flex-direction:column;gap:10px;width:100%;margin-bottom:28px}
+.home-step{display:flex;align-items:flex-start;gap:12px;background:#fff;border:1px solid #e8e8e8;border-radius:12px;padding:12px 16px}
+.step-num{width:26px;height:26px;border-radius:50%;background:var(--c-teal);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-text{font-size:12px;color:#555;line-height:1.6}
+.step-text b{color:var(--c-dark);font-weight:600}
+.home-footer{font-size:11px;color:#bbb;margin-top:8px;text-align:center}
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;margin-bottom:20px}
+@media(max-width:480px){.mode-cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <img src="https://www.cef.tw/s_www/images/icon_cef.png" onerror="this.style.display='none'" alt="">
+  <h1 id="hTitle">營會工具箱</h1>
+  <span class="header-mode" id="hMode"></span>
+  <button class="btn-home" id="btnHome" style="display:none" onclick="goHome()">← 返回首頁</button>
+</div>
+
+<!-- 首頁 -->
+<div id="pageHome">
+  <div class="home-wrap">
+    <div class="home-logo">🏕️</div>
+    <div class="home-title">營會工具箱</div>
+    <div class="home-tagline">
+      幫助營會同工快速完成分組與分寢<br>
+      只需匯入 CSV／Excel 檔，執行完畢即可無痛匯回雲端表格
+    </div>
+
+    <div class="home-steps">
+      <div class="home-step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <b>從 Google 表單下載 CSV</b><br>
+          開啟報名試算表 → 檔案 → 下載 → CSV，儲存到電腦
+        </div>
+      </div>
+      <div class="home-step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <b>選擇工具，匯入 CSV</b><br>
+          選「分組工具」或「分寢工具」，將 CSV 拖曳進來，對應欄位後按確認
+        </div>
+      </div>
+      <div class="home-step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <b>設定條件，自動分配</b><br>
+          調整優先條件順序（教會 / 團契 / 學校 / 地區…），執行自動分配，或直接拖曳手動調整
+        </div>
+      </div>
+      <div class="home-step">
+        <div class="step-num">4</div>
+        <div class="step-text">
+          <b>下載結果，匯回表格</b><br>
+          下載含分組結果的 CSV → 開啟試算表 → 匯入 → 附加至目前工作表，完成！
+        </div>
+      </div>
+    </div>
+
+    <div class="mode-cards">
+      <div class="mode-card group" onclick="startMode('group')">
+        <div class="mc-icon">🗂</div>
+        <div class="mc-title">分組工具</div>
+        <div class="mc-desc">上傳學員 + 輔導名單<br>依教會、學校、地區等條件<br>自動分組或手動拖曳調整</div>
+      </div>
+      <div class="mode-card dorm" onclick="startMode('dorm')">
+        <div class="mc-icon">🛏</div>
+        <div class="mc-title">分寢工具</div>
+        <div class="mc-desc">上傳全體人員名單<br>確保同教會 / 同團契的人同寢<br>依身份設定每間人數</div>
+      </div>
+    </div>
+
+    <div class="home-footer">© 2026 POAN with Claude</div>
+  </div>
+</div>
+
+<!-- 分組工具 -->
+<div class="page" id="pageGroup">
+  <div id="G_upload" style="padding:20px">
+    <div class="upload-row" style="max-width:700px;margin:0 auto">
+      <div>
+        <div class="upload-section-title"><span class="dot dot-s"></span>學員</div>
+        <div class="upload-zone" onclick="document.getElementById('G_fStudent').click()"
+          ondragover="event.preventDefault();this.classList.add('drag-active')"
+          ondragleave="this.classList.remove('drag-active')"
+          ondrop="G.drop(event,'student')">
+          <div class="icon">↑</div><b>點擊或拖曳 CSV 或 Excel (.xlsx)</b><p>學員報名資料</p>
+          <div class="file-loaded" id="G_fnStudent" style="display:none"></div>
+        </div>
+      </div>
+      <div>
+        <div class="upload-section-title"><span class="dot dot-m"></span>輔導 <span style="font-size:10px;font-weight:400;color:#aaa">（可選）</span></div>
+        <div class="upload-zone mzone" onclick="document.getElementById('G_fMentor').click()"
+          ondragover="event.preventDefault();this.classList.add('drag-active')"
+          ondragleave="this.classList.remove('drag-active')"
+          ondrop="G.drop(event,'mentor')">
+          <div class="icon">↑</div><b>點擊或拖曳 CSV 或 Excel (.xlsx)</b><p>輔導報名資料</p>
+          <div class="file-loaded" id="G_fnMentor" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="G_fStudent" accept=".csv,.xlsx" style="display:none" onchange="G.pickFile(this.files[0],'student')">
+    <input type="file" id="G_fMentor"  accept=".csv,.xlsx" style="display:none" onchange="G.pickFile(this.files[0],'mentor')">
+    <div id="G_mapArea" style="display:none;max-width:700px;margin:12px auto 0">
+      <div class="colmap-wrap">
+        <div class="colmap-title" id="G_mapTitle">欄位對應</div>
+        <div class="colmap-sub">請對應欄位（不需要的選「略過」）</div>
+        <div class="col-map" id="G_colMap"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-confirm" onclick="G.confirmMap()">確認</button>
+          <button class="btn-skip" id="G_skipMentor" style="display:none" onclick="G.skipMentor()">略過輔導</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="G_main" style="display:none">
+    <div class="main-bar">
+      <span class="filename" id="G_fname"></span>
+      <button class="btn-reset" onclick="G.reset()">換檔案</button>
+    </div>
+    <div class="main-body">
+      <div id="G_resumeBox" style="display:none"></div>
+      <div class="filter-bar" id="G_filters"></div>
+      <div class="display-bar" id="G_dispBar"><span class="db-label">名片顯示：</span></div>
+      <div class="stats" id="G_stats"></div>
+      <div class="legend">
+        <span><span class="lbox" style="background:var(--c-boy)"></span>男</span>
+        <span><span class="lbox" style="background:var(--c-girl)"></span>女</span>
+        <span><svg style="display:inline-block;width:10px;height:10px;vertical-align:middle;fill:#4e937a;margin-right:3px" viewBox="0 0 10 10"><rect x="4" y="0" width="2" height="10" rx=".5"/><rect x="1" y="3" width="8" height="2" rx=".5"/></svg>基督徒</span>
+        <span><span class="lbox" style="background:var(--c-yellow)"></span>新增學員</span>
+        <span><span class="lbox" style="background:var(--c-mentor-light);border:1px solid var(--c-mentor-bg)"></span>輔導</span>
+      </div>
+      <div class="section-label">未分組學員 <span class="badge badge-n" id="G_poolCnt">0</span></div>
+      <div class="pool tp" id="G_pool" ondragover="G.dragOver(event,this)" ondrop="G.drop2(event,'__pool__','student')"></div>
+      <div id="G_mentorPoolSec" style="display:none">
+        <div class="section-label" style="margin-top:10px">未分組輔導 <span class="badge badge-m" id="G_mPoolCnt">0</span></div>
+        <div class="pool mp" id="G_mPool" ondragover="G.dragOver(event,this)" ondrop="G.drop2(event,'__pool__','mentor')"></div>
+      </div>
+      <div class="strategy-wrap">
+        <div class="strategy-header" onclick="G.toggleStrat()">
+          <span class="sw-label">⚡ 自動分組</span>
+          <span class="toggle-icon open" id="G_stratIcon">▲</span>
+        </div>
+        <div class="strategy-body" id="G_stratBody">
+          <div class="strategy-inner">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+              <span style="font-size:11px;font-weight:600;color:var(--c-teal)">學員分組條件</span>
+              <div class="num-wrap" style="margin-left:auto">
+                <span>分為</span><input type="number" id="G_groupNum" min="1" max="30" value="3"><span>組</span>
+              </div>
+              <button class="btn-run" onclick="G.run()">執行學員分組</button>
+              <button class="btn-run-alt" onclick="G.rerunAll()" title="清除目前全部分組，依上方條件重新分組">全部重新分組</button>
+            </div>
+            <div id="G_stratTable"></div>
+            <div class="strategy-hint" id="G_hint">所有條件都設為「不設定」時，執行純隨機分組。</div>
+            <div id="G_mentorBar" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid #cce4db;align-items:center;gap:10px;flex-wrap:wrap">
+              <span style="font-size:12px;font-weight:500;color:var(--c-mentor-bg)">▸ 輔導</span>
+              <select id="G_mentorMode" style="font-size:12px;padding:4px 6px;border:1px solid #cdd8d3;border-radius:6px;background:#fff">
+                <option value="random">隨機分配進各組</option>
+                <option value="church">優先跟學生同教會（其次同學校）</option>
+                <option value="school">優先跟學生同學校（其次同教會）</option>
+              </select>
+              <button class="btn-run-alt" onclick="G.assignMentors()">分配輔導</button>
+              <span id="G_mentorInfo" style="font-size:11px;color:#7a5a00"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-header">
+        <span>小組</span>
+        <span class="view-tabs">
+          <button class="vtab on" id="G_vtabDrag" onclick="G.setView('drag')">拖移畫面</button>
+          <button class="vtab" id="G_vtabStats" onclick="G.setView('stats')">組成統計表</button>
+        </span>
+        <label style="font-size:12px;margin-right:8px">排列：<select id="G_layout" onchange="G.render()" style="font-size:12px">
+          <option value="grid">網格</option><option value="horiz">橫向捲動（一組一欄）</option></select></label>
+        <button class="btn-add" onclick="G.addGroup()">+ 新增小組</button>
+      </div>
+      <div class="groups-grid" id="G_groupsGrid"></div>
+      <div id="G_statsWrap" style="display:none">
+        <div class="stats-bar">
+          <span>顯示組成：</span>
+          <span id="G_statDims"></span>
+          <span style="color:#888">括號內為（男/女）；預設依你勾選的分組條件</span>
+          <button class="btn-dl outline" style="margin-left:auto" onclick="G.dlStats()">下載統計表 CSV</button>
+        </div>
+        <div style="overflow-x:auto"><table class="stat-table" id="G_statTable"></table></div>
+      </div>
+      <div class="download-bar">
+        <button class="btn-dl dark" onclick="G.dl('merged')">下載合併結果</button>
+        <button class="btn-dl outline" id="G_splitDl" style="display:none" onclick="G.dl('split')">分開下載（學員＋輔導）</button>
+        <span class="dl-note" id="G_dlNote"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 分寢工具 -->
+<div class="page" id="pageDorm">
+  <div id="D_upload" style="padding:20px;max-width:780px;margin:0 auto">
+    <div class="upload-row">
+      <div>
+        <div class="upload-section-title"><span class="dot dot-s"></span>人員名單</div>
+        <div class="upload-zone" onclick="document.getElementById('D_fPeople').click()"
+          ondragover="event.preventDefault();this.classList.add('drag-active')"
+          ondragleave="this.classList.remove('drag-active')"
+          ondrop="D.drop(event,'people')">
+          <div class="icon">↑</div><b>點擊或拖曳 CSV 或 Excel (.xlsx)</b><p>全體人員名單（含身份欄位）</p>
+          <div class="file-loaded" id="D_fnPeople" style="display:none"></div>
+        </div>
+      </div>
+      <div>
+        <div class="upload-section-title"><span class="dot dot-r"></span>寢室號碼表 <span style="font-size:10px;font-weight:400;color:#aaa">（可選）</span></div>
+        <div class="upload-zone rzone" onclick="document.getElementById('D_fRoom').click()"
+          ondragover="event.preventDefault();this.classList.add('drag-active')"
+          ondragleave="this.classList.remove('drag-active')"
+          ondrop="D.drop(event,'room')">
+          <div class="icon">🚪</div><b>點擊或拖曳 CSV 或 Excel (.xlsx)</b>
+          <p>需含寢室號碼、性別、容量<br>不上傳則自動產生男01、女01…</p>
+          <div class="file-loaded" id="D_fnRoom" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="D_fPeople" accept=".csv,.xlsx" style="display:none" onchange="D.pickFile(this.files[0],'people')">
+    <input type="file" id="D_fRoom"   accept=".csv,.xlsx" style="display:none" onchange="D.pickFile(this.files[0],'room')">
+    <div id="D_mapArea" style="display:none">
+      <div class="colmap-wrap">
+        <div class="colmap-title">人員欄位對應</div>
+        <div class="colmap-sub">請對應欄位（不需要的選「略過」）</div>
+        <div class="col-map" id="D_colMap"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn-confirm" onclick="D.confirmPeople()">確認欄位，下一步 →</button></div>
+      </div>
+    </div>
+    <div id="D_roomMapArea" style="display:none">
+      <div class="colmap-wrap" style="border-color:#c4b5fd">
+        <div class="colmap-title">寢室號碼表欄位對應</div>
+        <div class="colmap-sub">至少對應「寢室號碼」與「性別」</div>
+        <div class="col-map" id="D_roomColMap"></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn-confirm" onclick="D.confirmRoom()">確認</button>
+          <button class="btn-skip" onclick="D.skipRoom()">略過（自動產生）</button>
+        </div>
+      </div>
+    </div>
+    <div id="D_capArea" style="display:none">
+      <div class="capacity-wrap">
+        <div class="capacity-title">🏠 每間寢室人數設定 <span style="font-size:11px;font-weight:400;color:#888">依身份×性別分別設定</span></div>
+        <div class="capacity-grid" id="D_capGrid"></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="btn-confirm" onclick="D.finish()">開始分寢 →</button>
+        <button class="btn-skip" onclick="D.backToColMap()" style="font-size:12px">← 重新調整欄位對應</button>
+      </div>
+    </div>
+  </div>
+  <div id="D_main" style="display:none">
+    <div class="main-bar">
+      <span class="filename" id="D_fname"></span>
+      <button class="btn-reset" onclick="D.reset()">換檔案</button>
+    </div>
+    <div class="main-body">
+      <div id="D_infoBox" style="display:none"></div>
+      <div class="filter-bar" id="D_filters"><span style="font-size:12px;color:#888">載入後篩選器自動出現</span></div>
+      <div class="display-bar" id="D_dispBar"></div>
+      <div class="stats" id="D_stats"></div>
+      <div class="pool-row">
+        <div>
+          <div class="section-label" style="color:var(--c-boy)">♂ 男生未分寢 <span class="badge badge-b" id="D_bPoolCnt">0</span></div>
+          <div class="pool bp" id="D_poolBoy" ondragover="D.dragOver(event,this,'drag-over')" ondrop="D.drop2(event,'__pool__')"></div>
+        </div>
+        <div>
+          <div class="section-label" style="color:var(--c-girl)">♀ 女生未分寢 <span class="badge badge-g" id="D_gPoolCnt">0</span></div>
+          <div class="pool gp" id="D_poolGirl" ondragover="D.dragOver(event,this,'drag-over')" ondrop="D.drop2(event,'__pool__')"></div>
+        </div>
+      </div>
+      <div class="strategy-wrap">
+        <div class="strategy-header" onclick="D.toggleStrat()">
+          <span class="sw-label">⚡ 自動分寢</span>
+          <span class="toggle-icon open" id="D_stratIcon">▲</span>
+        </div>
+        <div class="strategy-body" id="D_stratBody">
+          <div class="strategy-inner">
+            <div style="font-size:11px;color:#666;margin-bottom:8px">
+              拖曳條件列可調整優先順序。男女各自依條件分配，已分寢者不受影響。
+            </div>
+            <div class="sort-list" id="D_sortList"></div>
+            <div class="strategy-hint" id="D_hint">未啟用任何條件時，執行純隨機分寢。</div>
+            <div class="run-bar">
+              <button class="btn-run" onclick="D.run()">執行自動分寢</button>
+              <span class="run-note">只處理未分寢的人員</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="section-header">
+        <span>寢室配置</span>
+        <span class="view-tabs">
+          <button class="vtab on" id="D_vtabDrag" onclick="D.setView('drag')">拖移畫面</button>
+          <button class="vtab" id="D_vtabStats" onclick="D.setView('stats')">組成統計表</button>
+        </span>
+        <div style="display:flex;gap:6px">
+          <button class="btn-add-boy" onclick="D.addRoom('男')">+ 男寢</button>
+          <button class="btn-add-girl" onclick="D.addRoom('女')">+ 女寢</button>
+        </div>
+      </div>
+      <div class="rooms-cols">
+        <div>
+          <div class="rooms-col-hd boy">♂ 男生寢室 <span class="col-count" id="D_boyCnt"></span></div>
+          <div class="rooms-grid" id="D_boyGrid"></div>
+        </div>
+        <div>
+          <div class="rooms-col-hd girl">♀ 女生寢室 <span class="col-count" id="D_girlCnt"></span></div>
+          <div class="rooms-grid" id="D_girlGrid"></div>
+        </div>
+      </div>
+      <div id="D_statsWrap" style="display:none">
+        <div class="stats-bar">
+          <span>顯示組成：</span><span id="D_statDims"></span>
+          <button class="btn-dl outline" style="margin-left:auto" onclick="D.dlStats()">下載統計表 CSV</button>
+        </div>
+        <div style="overflow-x:auto"><table class="stat-table" id="D_statTable"></table></div>
+      </div>
+      <div class="download-bar">
+        <button class="btn-dl dark"  onclick="D.dl('all')">下載全部分寢結果</button>
+        <button class="btn-dl boy"   onclick="D.dl('boy')">男生清單</button>
+        <button class="btn-dl girl"  onclick="D.dl('girl')">女生清單</button>
+        <span class="dl-note" id="D_dlNote"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════
+// 共用工具
+// ═══════════════════════════════════════
+function parseCSV(text) {
+  text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  var rows = [], i = 0;
+  while (i < text.length) {
+    var row = [];
+    while (i < text.length && text[i] !== '\n') {
+      if (text[i] === '"') {
+        i++; var cell = '';
+        while (i < text.length) {
+          if (text[i] === '"' && text[i+1] === '"') { cell += '"'; i += 2; }
+          else if (text[i] === '"') { i++; break; }
+          else cell += text[i++];
+        }
+        row.push(cell);
+        if (text[i] === ',') i++;
+      } else {
+        var cell2 = '';
+        while (i < text.length && text[i] !== ',' && text[i] !== '\n') cell2 += text[i++];
+        row.push(cell2.trim());
+        if (text[i] === ',') i++;
+      }
+    }
+    if (text[i] === '\n') i++;
+    if (row.length > 0 && !(row.length === 1 && row[0] === '')) rows.push(row);
+  }
+  if (!rows.length) return { fields: [], data: [] };
+  var fields = rows[0].filter(function(f) { return String(f).trim() !== ''; });
+  var body = rows.slice(1).filter(function(r) {
+    return r.some(function(c) { return String(c).trim() !== ''; });
+  });
+  var data = body.map(function(r) {
+    var obj = {};
+    fields.forEach(function(f, idx) { obj[f] = r[idx] !== undefined ? r[idx] : ''; });
+    return obj;
+  });
+  return { fields: fields, data: data };
+}
+function decodeBuf(buf) {
+  var u8 = new Uint8Array(buf);
+  if (u8.length > 1 && u8[0] === 0xFF && u8[1] === 0xFE) return new TextDecoder('utf-16le').decode(u8);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(u8); }
+  catch (e) {}
+  var enc = ['big5', 'gb18030'];
+  for (var i = 0; i < enc.length; i++) {
+    try { return new TextDecoder(enc[i]).decode(u8); } catch (e2) {}
+  }
+  return new TextDecoder('utf-8').decode(u8);
+}
+function inflateRaw(u8, cb, fail) {
+  try {
+    var ds = new DecompressionStream('deflate-raw');
+    var w = ds.writable.getWriter(); w.write(u8); w.close();
+    new Response(ds.readable).arrayBuffer().then(function(b) { cb(new Uint8Array(b)); }, fail);
+  } catch (e) { fail(e); }
+}
+function xmlUnesc(t) {
+  return t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&apos;/g,"'")
+    .replace(/&#x([0-9a-fA-F]+);/g,function(m,h){return String.fromCharCode(parseInt(h,16));})
+    .replace(/&#(\d+);/g,function(m,d){return String.fromCharCode(parseInt(d,10));}).replace(/&amp;/g,'&');
+}
+function colIdx(ref) {
+  var m = /^([A-Z]+)/.exec(ref), n = 0;
+  if (!m) return 0;
+  for (var i = 0; i < m[1].length; i++) n = n * 26 + (m[1].charCodeAt(i) - 64);
+  return n - 1;
+}
+function xlsxToText(buf, cb, fail) {
+  var u8 = new Uint8Array(buf), dv = new DataView(buf);
+  var eocd = -1, i;
+  for (i = u8.length - 22; i >= 0 && i > u8.length - 70000; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) { fail(new Error('not zip')); return; }
+  var cnt = dv.getUint16(eocd + 10, true), pos = dv.getUint32(eocd + 16, true), ents = {};
+  for (i = 0; i < cnt; i++) {
+    if (dv.getUint32(pos, true) !== 0x02014b50) break;
+    var method = dv.getUint16(pos + 10, true), csz = dv.getUint32(pos + 20, true);
+    var nl = dv.getUint16(pos + 28, true), el = dv.getUint16(pos + 30, true), cl = dv.getUint16(pos + 32, true);
+    var off = dv.getUint32(pos + 42, true);
+    var name = new TextDecoder('utf-8').decode(u8.subarray(pos + 46, pos + 46 + nl));
+    ents[name] = { method: method, csz: csz, off: off };
+    pos += 46 + nl + el + cl;
+  }
+  function getFile(name, cb2) {
+    var e = ents[name];
+    if (!e) { cb2(null); return; }
+    var ln = dv.getUint16(e.off + 26, true), le = dv.getUint16(e.off + 28, true);
+    var st = e.off + 30 + ln + le, data = u8.subarray(st, st + e.csz);
+    if (e.method === 0) cb2(new TextDecoder('utf-8').decode(data));
+    else inflateRaw(data, function(r) { cb2(new TextDecoder('utf-8').decode(r)); }, fail);
+  }
+  var sheetName = null, best = 1e9;
+  Object.keys(ents).forEach(function(n) {
+    var m = /^xl\/worksheets\/sheet(\d+)\.xml$/.exec(n);
+    if (m && parseInt(m[1], 10) < best) { best = parseInt(m[1], 10); sheetName = n; }
+  });
+  if (!sheetName) { fail(new Error('no sheet')); return; }
+  getFile('xl/sharedStrings.xml', function(ss) {
+    var strs = [];
+    if (ss) {
+      var sim, sre = /<si\b[^>]*>([\s\S]*?)<\/si>/g;
+      while ((sim = sre.exec(ss))) {
+        var tt = '', tm, tre = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+        while ((tm = tre.exec(sim[1]))) tt += tm[1];
+        strs.push(xmlUnesc(tt));
+      }
+    }
+    getFile(sheetName, function(sx) {
+      if (!sx) { fail(new Error('empty')); return; }
+      var rows = [], rm, rre = /<row\b[^>]*>([\s\S]*?)<\/row>/g;
+      while ((rm = rre.exec(sx))) {
+        var row = [], cm, cre = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+        while ((cm = cre.exec(rm[1]))) {
+          var attrs = cm[1], inner = cm[2] || '';
+          var ref = /\br="([A-Z]+\d+)"/.exec(attrs), ty = /\bt="(\w+)"/.exec(attrs);
+          var idx = ref ? colIdx(ref[1]) : row.length, val = '';
+          var vm = /<v>([\s\S]*?)<\/v>/.exec(inner);
+          if (ty && ty[1] === 's') val = vm ? (strs[parseInt(vm[1], 10)] || '') : '';
+          else if (ty && ty[1] === 'inlineStr') {
+            var im, ire = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+            while ((im = ire.exec(inner))) val += xmlUnesc(im[1]);
+          } else val = vm ? xmlUnesc(vm[1]) : '';
+          while (row.length < idx) row.push('');
+          row[idx] = val;
+        }
+        rows.push(row);
+      }
+      var q = function(v) { v = String(v == null ? '' : v); return '"' + v.replace(/"/g, '""') + '"'; };
+      cb(rows.map(function(r) { return r.map(q).join(','); }).join('\n'));
+    });
+  });
+}
+function readFile(file, cb) {
+  var r = new FileReader();
+  var isX = /\.xlsx$/i.test(file.name || '');
+  r.onload = function(e) {
+    var buf = e.target.result;
+    if (isX) {
+      xlsxToText(buf, cb, function() { alert('讀取 .xlsx 失敗。請改用「檔案 → 下載 → 逗號分隔值 (.csv)」再上傳。'); });
+    } else cb(decodeBuf(buf));
+  };
+  r.readAsArrayBuffer(file);
+}
+function okFile(f) { return f && /\.(csv|xlsx)$/i.test(f.name || ''); }
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function autoMatch(headers, kws) {
+  return headers.find(function(h) { return kws.some(function(kw) { return h.toLowerCase().indexOf(kw) !== -1; }); }) || '';
+}
+function shuffle(arr) {
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+function makeCSV(rows, headers) {
+  var q = function(v) { return '"' + String(v || '').replace(/"/g, '""') + '"'; };
+  var lines = [headers.map(q).join(',')];
+  rows.forEach(function(row) { lines.push(row.map(q).join(',')); });
+  return '\uFEFF' + lines.join('\r\n');
+}
+function triggerDl(content, filename) {
+  var blob = new Blob([content], { type: 'text/csv;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+function nowTs() {
+  var n = new Date(), p = function(x) { return String(x).padStart(2,'0'); };
+  return p(n.getMonth()+1) + p(n.getDate()) + p(n.getHours()) + p(n.getMinutes());
+}
+function ge(id) { return document.getElementById(id); }
+
+var CROSS_SVG = '<svg style="display:inline-block;width:10px;height:10px;vertical-align:middle;flex-shrink:0;fill:#4e937a" viewBox="0 0 10 10"><rect x="4" y="0" width="2" height="10" rx=".5"/><rect x="1" y="3" width="8" height="2" rx=".5"/></svg>';
+
+// page switching
+function startMode(mode) {
+  ge('pageHome').style.display = 'none';
+  if (mode === 'group') {
+    ge('pageGroup').classList.add('active');
+    ge('hTitle').textContent = '分組工具';
+    ge('hMode').textContent = '分組模式';
+  } else {
+    ge('pageDorm').classList.add('active');
+    ge('hTitle').textContent = '分寢工具';
+    ge('hMode').textContent = '分寢模式';
+  }
+  ge('btnHome').style.display = 'inline-block';
+}
+function goHome() {
+  ge('pageHome').style.display = 'flex';
+  ge('pageGroup').classList.remove('active');
+  ge('pageDorm').classList.remove('active');
+  ge('hTitle').textContent = '營會工具箱';
+  ge('hMode').textContent = '';
+  ge('btnHome').style.display = 'none';
+}
+
+// ═══════════════════════════════════════
+// G — 分組工具
+// ═══════════════════════════════════════
+var G = (function() {
+  var rawData=[], headers=[], rawMentor=[], mentorHeaders=[];
+  var groups=[], nextGid=1, dragId=null, dragType=null;
+  var hasMentors=false, pendStudent=null, pendMentor=null, mapMode='student';
+  var fmap={name:'',gender:'',group:'',grade:'',school:'',faith:'',church:'',fellowship:'',region:'',note:'',assignedCol:''};
+  var mfmap={};
+  var FLABELS={name:'姓名',gender:'性別',group:'組別（國高中）',grade:'年級',school:'學校',faith:'信仰狀況',church:'教會',fellowship:'團契',region:'地區',note:'分組備註（有填就不套用規則）',assignedCol:'小組欄（既有分組）'};
+  var MFLABELS={name:'姓名',gender:'性別',church:'教會',school:'高中／學校（要同校分組才需要）',faith:'信仰狀況',region:'地區'};
+  var disp={showSchool:true,showGrade:true,showChurch:true,showFellow:true,showRegion:true};
+  var DISP_OPTS=[
+    {key:'showSchool',label:'學校',fk:'school'},{key:'showGrade',label:'年級',fk:'grade'},
+    {key:'showChurch',label:'教會',fk:'church'},{key:'showFellow',label:'學校團契',fk:'fellowship'},
+    {key:'showRegion',label:'地區',fk:'region'}
+  ];
+  // 分組條件：每個欄位選一種做法，列表順序 = 優先序
+  var STRAT=[
+    {fk:'school',label:'學校',pre:'同校',mode:'none'},
+    {fk:'church',label:'教會',pre:'同教會',mode:'none'},
+    {fk:'fellowship',label:'團契',pre:'同團契',mode:'none'},
+    {fk:'region',label:'地區',pre:'同地區',mode:'none'},
+    {fk:'grade',label:'年級',pre:'同年級',mode:'none'},
+    {fk:'gender',label:'男女',pre:'',mode:'none',onlySpread:true}
+  ];
+  var splitMode='split';   // split＝國高中完全分開（鐵律）；free＝不限制
+  var MODE_TXT={none:'不設定',all:'全部同組',partial:'部分同組（不落單）',spread:'拆開到不同組'};
+  function isXian(d) { return d.faith === '基督教'; }
+  function hasData(fk) {
+    if (!fmap[fk]) return false;
+    var vals = {};
+    (window.Gdata||[]).forEach(function(d) { if(d[fk]) vals[d[fk]]=1; });
+    return Object.keys(vals).length > 1;
+  }
+  function drop(e, type) {
+    e.preventDefault(); e.currentTarget.classList.remove('drag-active');
+    var f = e.dataTransfer.files[0];
+    if (okFile(f)) pickFile(f, type);
+    else alert('請上傳 .csv 或 .xlsx 格式的檔案');
+  }
+  function pickFile(f, type) {
+    if (!f) return;
+    if (type === 'student') {
+      pendStudent = f;
+      ge('G_fnStudent').textContent = '✓ ' + f.name; ge('G_fnStudent').style.display = 'block';
+      readFile(f, function(text) {
+        var p = parseCSV(text); rawData = p.data; headers = p.fields; buildMap('student');
+      });
+    } else {
+      pendMentor = f;
+      ge('G_fnMentor').textContent = '✓ ' + f.name; ge('G_fnMentor').style.display = 'block';
+    }
+  }
+  function buildMap(mode) {
+    mapMode = mode;
+    var h = mode === 'student' ? headers : mentorHeaders;
+    var labels = mode === 'student' ? FLABELS : MFLABELS;
+    var AUTO = {name:['姓名','名字','name'],gender:['性別','gender'],group:['組別','group'],
+      grade:['年級','grade'],school:['學校','school'],faith:['信仰','faith'],
+      church:['教會','church'],fellowship:['團契','fellowship'],region:['地區','region'],
+      note:['分組備註','備註','註記','note'],assignedCol:['小組','assigned','分組']};
+    var opts = ['（略過）'].concat(h);
+    ge('G_colMap').innerHTML = Object.entries(labels).map(function(entry) {
+      var k = entry[0], label = entry[1];
+      var cand = (k === 'assignedCol') ? h.filter(function(x){return !/備註|註記|note/i.test(x);}) : h;
+      var matched = autoMatch(cand, AUTO[k]||[]);
+      var sel = opts.map(function(o) { return '<option value="'+esc(o)+'"'+(o===matched?' selected':'')+'>'+esc(o)+'</option>'; }).join('');
+      return '<div><label>'+label+'</label><select id="Gcm_'+k+'">'+sel+'</select></div>';
+    }).join('');
+    ge('G_mapTitle').textContent = mode === 'student' ? '學員欄位對應' : '輔導欄位對應';
+    ge('G_skipMentor').style.display = mode === 'mentor' ? 'inline-block' : 'none';
+    ge('G_mapArea').style.display = 'block';
+  }
+  function confirmMap() {
+    if (mapMode === 'student') {
+      Object.keys(fmap).forEach(function(k) {
+        var v = ge('Gcm_'+k) ? ge('Gcm_'+k).value : '';
+        fmap[k] = (v && v !== '（略過）') ? v : '';
+      });
+      if (!fmap.name) { alert('請至少對應「姓名」欄位'); return; }
+      if (fmap.assignedCol && fmap.assignedCol === fmap.note) { fmap.assignedCol = ''; }   // 備註欄不可當成小組欄
+      processStudents();
+      if (pendMentor) {
+        readFile(pendMentor, function(text) {
+          var p = parseCSV(text); rawMentor = p.data; mentorHeaders = p.fields; buildMap('mentor');
+        });
+      } else { finishG(); }
+    } else {
+      Object.keys(MFLABELS).forEach(function(k) {
+        var v = ge('Gcm_'+k) ? ge('Gcm_'+k).value : '';
+        mfmap[k] = (v && v !== '（略過）') ? v : '';
+      });
+      if (!mfmap.name) { alert('請對應輔導「姓名」欄位'); return; }
+      processMentors(); finishG();
+    }
+  }
+  function skipMentor() { hasMentors = false; finishG(); }
+  function processStudents() {
+    var existNames = {};
+    var data = rawData.map(function(r, i) {
+      var ea = (fmap.assignedCol && r[fmap.assignedCol]) || '';
+      if (ea) existNames[ea] = true;
+      return {id:i, name:r[fmap.name]||'（未填）', gender:r[fmap.gender]||'',
+        group:r[fmap.group]||'', grade:r[fmap.grade]||'', school:r[fmap.school]||'',
+        faith:r[fmap.faith]||'', church:r[fmap.church]||'', fellowship:r[fmap.fellowship]||'',
+        region:r[fmap.region]||'', note:r[fmap.note]||'', raw:r, assigned:'', isNew:false, _en:ea, isMentor:false};
+    });
+    var nameToId = {};
+    Object.keys(existNames).forEach(function(name) {
+      if (!name) return;
+      var id = nextGid++; groups.push({id:id, name:name}); nameToId[name] = id;
+    });
+    if (groups.length === 0) {
+      groups = [{id:nextGid++,name:'小組1'},{id:nextGid++,name:'小組2'},{id:nextGid++,name:'小組3'}];
+    }
+    var hadExisting = Object.keys(existNames).length > 0;
+    data.forEach(function(d) {
+      if (d._en && nameToId[d._en]) d.assigned = String(nameToId[d._en]);
+      else if (hadExisting && !d._en) d.isNew = true;
+    });
+    window.Gdata = data;
+    window.GhadExist = hadExisting;
+    window.GexistCnt = data.filter(function(d){return d.assigned;}).length;
+    window.GnewCnt = data.filter(function(d){return d.isNew;}).length;
+  }
+  function processMentors() {
+    hasMentors = true;
+    window.Gmentors = rawMentor.map(function(r, i) {
+      return {id:10000+i, name:r[mfmap.name]||'（未填）', gender:r[mfmap.gender]||'',
+        church:r[mfmap.church]||'', school:r[mfmap.school]||'', faith:r[mfmap.faith]||'', region:r[mfmap.region]||'',
+        raw:r, assigned:'', isMentor:true};
+    });
+  }
+  function finishG() {
+    ge('G_upload').style.display = 'none'; ge('G_main').style.display = 'block';
+    ge('G_mapArea').style.display = 'none';
+    var fn = (pendStudent ? pendStudent.name : '');
+    if (hasMentors && pendMentor) fn += ' + ' + pendMentor.name;
+    ge('G_fname').textContent = fn;
+    if (window.GhadExist) {
+      ge('G_resumeBox').style.display = 'block';
+      ge('G_resumeBox').innerHTML = '<div class="info-box">已讀取既有分組：' + window.GexistCnt + ' 人已歸入原小組。<b>' + window.GnewCnt + ' 位新學員</b>待分組，標示黃色頂框。</div>';
+    }
+    if (hasMentors) {
+      ge('G_mentorPoolSec').style.display = 'block';
+      ge('G_mentorBar').style.display = 'flex';
+      ge('G_splitDl').style.display = 'inline-block';
+    }
+    buildFilters(); buildDispBar(); buildStratPanel(); render();
+  }
+  function buildFilters() {
+    var data = window.Gdata || [];
+    var uniq = function(f) { var s={}; data.forEach(function(d){if(d[f])s[d[f]]=1;}); return Object.keys(s).sort(); };
+    var filters = [
+      {id:'GfGrp',label:'組別',vals:uniq('group')},{id:'GfGen',label:'性別',vals:uniq('gender')},
+      {id:'GfGrd',label:'年級',vals:uniq('grade')},{id:'GfSch',label:'學校',vals:uniq('school')},
+      {id:'GfReg',label:'地區',vals:uniq('region')},{id:'GfFai',label:'信仰',vals:uniq('faith')},
+      {id:'GfNew',label:'篩選',vals:window.GhadExist?['新學員']:[]}
+    ].filter(function(f){return f.vals.length>1;});
+    ge('G_filters').innerHTML = filters.length ? filters.map(function(f) {
+      return '<label>'+f.label+'</label><select id="'+f.id+'" onchange="G.render()"><option value="">全部</option>'+
+        f.vals.map(function(v){return '<option>'+esc(v)+'</option>';}).join('')+'</select>';
+    }).join('') : '<span style="font-size:12px;color:#888">載入資料後篩選器自動出現</span>';
+  }
+  function getFiltered() {
+    var data = window.Gdata || [];
+    var gv = function(id) { var el=ge(id); return el?el.value:''; };
+    return data.filter(function(d) {
+      return (!gv('GfGrp')||d.group===gv('GfGrp')) && (!gv('GfGen')||d.gender===gv('GfGen')) &&
+        (!gv('GfGrd')||d.grade===gv('GfGrd')) && (!gv('GfSch')||d.school===gv('GfSch')) &&
+        (!gv('GfReg')||d.region===gv('GfReg')) && (!gv('GfFai')||d.faith===gv('GfFai')) &&
+        (!gv('GfNew')||d.isNew);
+    });
+  }
+  function buildDispBar() {
+    var data = window.Gdata || [];
+    var bar = ge('G_dispBar');
+    var opts = DISP_OPTS.filter(function(o) {
+      if (!fmap[o.fk]) return false;
+      return data.some(function(d){return d[o.fk]&&d[o.fk].trim()&&d[o.fk]!=='無';});
+    });
+    if (!opts.length) { bar.style.display='none'; return; }
+    bar.innerHTML = '<span class="db-label">名片顯示：</span>' + opts.map(function(o) {
+      return '<label><input type="checkbox" id="Gds_'+o.key+'" '+(disp[o.key]?'checked':'')+
+        ' onchange="G.setDisp(\''+o.key+'\',this.checked)">'+o.label+'</label>';
+    }).join('');
+  }
+  function setDisp(k,v) { disp[k]=v; render(); }
+  function hasGroupSplit(){
+    var v={};(window.Gdata||[]).forEach(function(d){var x=String(d.group||'').trim();if(x)v[x]=1;});
+    return Object.keys(v).length>=2;
+  }
+  function buildStratPanel() {
+    var anyPartial=STRAT.some(function(o){return o.mode==='partial';});
+    var rows=STRAT.map(function(o,i){
+      var avail=o.fk==='gender'||hasData(o.fk);
+      var modes=o.onlySpread?['none','spread']:['none','all','partial','spread'];
+      var opts=modes.map(function(m){
+        var t=o.onlySpread?(m==='none'?'不設定':'男女平均分散'):(m==='none'?'不設定':o.pre+MODE_TXT[m].replace('全部同組','全部同組').replace('拆開到不同組','拆開到不同組'));
+        return '<option value="'+m+'"'+(o.mode===m?' selected':'')+'>'+t+'</option>';
+      }).join('');
+      return '<tr class="'+(o.mode!=='none'&&avail?'on':'')+(avail?'':' off')+'">'+
+        '<td style="width:64px;white-space:nowrap"><button type="button" class="mv-btn" onclick="G.moveStrat(\''+o.fk+'\',-1)" title="提高優先">▲</button> '+
+        '<button type="button" class="mv-btn" onclick="G.moveStrat(\''+o.fk+'\',1)" title="降低優先">▼</button></td>'+
+        '<td style="font-weight:600;width:70px">'+o.label+'</td>'+
+        '<td><select '+(avail?'':'disabled ')+'onchange="G.setMode(\''+o.fk+'\',this.value)">'+opts+'</select>'+(avail?'':' <span style="color:#aaa;font-size:11px">（資料無此欄位）</span>')+'</td></tr>';
+    }).join('');
+    var hg=hasGroupSplit();
+    var fixed='<tr class="'+(hg&&splitMode==='split'?'on':'')+(hg?'':' off')+'"><td></td><td style="font-weight:600">國高中</td><td>'+
+      '<select '+(hg?'':'disabled ')+'onchange="G.setSplit(this.value)">'+
+      '<option value="split"'+(splitMode==='split'?' selected':'')+'>國高中完全分開（鐵律，不可混組）</option>'+
+      '<option value="free"'+(splitMode==='free'?' selected':'')+'>不限制（國高中可以同組）</option></select>'+
+      (hg?'':' <span style="color:#aaa;font-size:11px">（資料中沒有國中／高中之分）</span>')+'</td></tr>';
+    var pm=ge('G_pieceMax')?ge('G_pieceMax').value:'3';
+    ge('G_stratTable').innerHTML='<table class="st-table"><tr><th>優先序</th><th>條件</th><th>做法</th></tr>'+fixed+rows+'</table>'+
+      '<div style="font-size:11px;color:#666;margin-top:6px;line-height:1.6">'+
+      '▲▼ 調整優先序：越上面越優先被滿足（同組／部分同組看優先序；拆開不受影響）。人數平均（每組差 ≤1）永遠是第一優先。<br>'+
+      '「部分同組」：同值的人分成幾塊，每塊至少 2 人、不讓任何人落單，且不同塊盡量放到不同組。每塊最多 '+
+      '<input type="number" id="G_pieceMax" min="2" max="10" value="'+pm+'" style="width:44px;font-size:12px" onchange="G.updateHint()"> 人。</div>';
+    updateHint();
+  }
+  function setSplit(v){splitMode=v;buildStratPanel();}
+  function setMode(fk,m){
+    STRAT.forEach(function(o){if(o.fk===fk)o.mode=m;});
+    buildStratPanel();
+  }
+  function moveStrat(fk,dir){
+    var i=-1;STRAT.forEach(function(o,k){if(o.fk===fk)i=k;});
+    var j=i+dir;
+    if(i<0||j<0||j>=STRAT.length)return;
+    var t=STRAT[i];STRAT[i]=STRAT[j];STRAT[j]=t;
+    buildStratPanel();
+  }
+  function toggleStrat() {
+    var b=ge('G_stratBody'),ic=ge('G_stratIcon');
+    var c=b.classList.toggle('collapsed'); ic.classList.toggle('open',!c);
+  }
+  // 回傳目前啟用的條件（依優先序）：type 'spread' 拆開 / 'group' 同組或部分同組
+  function getChecked() {
+    return STRAT.filter(function(o){return o.mode!=='none'&&(o.fk==='gender'||hasData(o.fk));}).map(function(o){
+      return {fk:o.fk,label:o.label,mode:o.mode,type:o.mode==='spread'?'spread':'group'};
+    });
+  }
+  function updateHint() {
+    var checked=getChecked();
+    var hint=ge('G_hint');
+    var sp0=(hasGroupSplit()?(splitMode==='split'?'國高中完全分開':'國高中不限制')+'；':'');
+    if (!checked.length) { hint.textContent=sp0+'其餘條件都「不設定」時，執行純隨機分組。'; return; }
+    var parts=checked.map(function(o){return o.label+'：'+(o.fk==='gender'?'平均分散':MODE_TXT[o.mode]);});
+    hint.textContent='套用 → '+sp0+parts.join(' ＞ ');
+  }
+  // ══ 分組核心演算法 ══════════════════════════════════════════════
+  // 硬性保證：每組人數誤差 ≤ 1 人
+  // 打散條件：同一個 key 的人盡量分散到不同組
+
+  // 計算每組名額（考慮各組目前已有人數，讓最終人數盡量平均）
+  function calcSizes(total, n, existing){
+    var cur=[],sizes=[],i;
+    for(i=0;i<n;i++){cur.push(existing?(existing[i]||0):0);sizes.push(0);}
+    for(var k=0;k<total;k++){
+      var bi=0;
+      for(i=1;i<n;i++){if(cur[i]<cur[bi])bi=i;}
+      cur[bi]++;sizes[bi]++;
+    }
+    return sizes;
+  }
+  function existingCounts(gIds){
+    var data=window.Gdata||[];
+    return gIds.map(function(g){return data.filter(function(d){return d.assigned===g;}).length;});
+  }
+
+  // 集中：依優先序把同值的人排在一起，再依名額一組一組切
+  function isBlankVal(v){v=String(v==null?'':v).trim();return !v||v==='無'||v==='否';}
+  // 依第 level 個優先欄位分桶（大桶在前，空值各自單獨一桶放最後）
+  function bucketsBy(list, fk){
+    var map={}, keys=[], singles=[];
+    list.forEach(function(d){
+      var v=String(d[fk]==null?'':d[fk]).trim();
+      if(isBlankVal(v)){singles.push([d]);return;}
+      if(!map[v]){map[v]=[];keys.push(v);}
+      map[v].push(d);
+    });
+    keys.sort(function(x,y){return map[y].length-map[x].length;});
+    return keys.map(function(k){return map[k];}).concat(singles);
+  }
+  function orderFlat(list, concFks, level){
+    if(level>=concFks.length) return shuffle(list);
+    var out=[];
+    bucketsBy(list,concFks[level]).forEach(function(b){out=out.concat(orderFlat(b,concFks,level+1));});
+    return out;
+  }
+  // 「部分同組」：把同值的人切成幾塊，每塊至少 2 人（不落單），每塊最多 maxPiece 人
+  function chopPartial(bucket, maxPiece){
+    var m=bucket.length;
+    if(m<4)return [bucket];
+    var k=Math.min(Math.ceil(m/maxPiece),Math.floor(m/2));
+    var out=[],base=Math.floor(m/k),extra=m%k,pos=0;
+    for(var i=0;i<k;i++){var sz=base+(i<extra?1:0);out.push(bucket.slice(pos,pos+sz));pos+=sz;}
+    return out;
+  }
+  function assignConcentrated(pool, gIds, sizes, concFks, spreadFks, concModes, pieceMax){
+    var buckets=[];
+    bucketsBy(shuffle(pool), concFks[0]).forEach(function(b,bi){
+      var ordered=orderFlat(b,concFks,1);
+      var isReal=!isBlankVal(ordered[0]&&ordered[0][concFks[0]]);
+      if(isReal&&concModes&&concModes[0]==='partial'){
+        chopPartial(ordered,pieceMax||3).forEach(function(pc){pc.pk='k'+bi;pc.part=true;buckets.push(pc);});
+      } else { ordered.pk='k'+bi; buckets.push(ordered); }
+    });
+    var memberOf={};
+    gIds.forEach(function(g){memberOf[g]=[];});
+    gIds.forEach(function(gId,gi){
+      var q=sizes[gi],used={};
+      while(q>0&&buckets.length){
+        var bi=-1,bs=-1,i,pass;
+        // 先找放得下、且（部分同組時）同一來源還沒出現在這組的塊；找不到再放寬
+        for(pass=0;pass<2&&bi<0;pass++){
+          for(i=0;i<buckets.length;i++){
+            if(pass===0&&buckets[i].part&&used[buckets[i].pk])continue;
+            if(buckets[i].length<=q&&buckets[i].length>bs){bs=buckets[i].length;bi=i;}
+          }
+        }
+        if(bi<0){
+          bs=-1;
+          for(i=0;i<buckets.length;i++){if(buckets[i].length>bs){bs=buckets[i].length;bi=i;}}
+          var cut=q;
+          if(buckets[bi].length-cut===1&&cut>1)cut=q-1;   // 避免剩下 1 人落單
+          var take=buckets[bi].splice(0,cut);
+          take.forEach(function(d){d.assigned=gId;memberOf[gId].push(d);});
+          q-=take.length;
+          if(buckets[bi].part)used[buckets[bi].pk]=true;
+          if(!buckets[bi].length)buckets.splice(bi,1);
+        } else {
+          buckets[bi].forEach(function(d){d.assigned=gId;memberOf[gId].push(d);});
+          q-=buckets[bi].length;
+          if(buckets[bi].part)used[buckets[bi].pk]=true;
+          buckets.splice(bi,1);
+        }
+      }
+    });
+    // 分散條件：只在「集中欄位完全相同」的人之間交換，不破壞集中
+    if(spreadFks.length){
+      var sk=function(d){return spreadFks.map(function(fk){return d[fk]||'';}).join('|');};
+      var csig=function(d){return concFks.map(function(fk){return d[fk]||'';}).join('|');};
+      var cnt={};
+      gIds.forEach(function(g){cnt[g]={};memberOf[g].forEach(function(d){var k=sk(d);cnt[g][k]=(cnt[g][k]||0)+1;});});
+      var sq=function(g,k){var c=cnt[g][k]||0;return c*c;};
+      for(var pass=0;pass<4;pass++){
+        var changed=false;
+        for(var x=0;x<gIds.length;x++)for(var y=x+1;y<gIds.length;y++){
+          var gx=gIds[x],gy=gIds[y];
+          for(var i2=0;i2<memberOf[gx].length;i2++){
+            for(var j2=0;j2<memberOf[gy].length;j2++){
+              var A=memberOf[gx][i2],B=memberOf[gy][j2];
+              if(csig(A)!==csig(B))continue;
+              var ka=sk(A),kb=sk(B);
+              if(ka===kb)continue;
+              var before=sq(gx,ka)+sq(gx,kb)+sq(gy,ka)+sq(gy,kb);
+              cnt[gx][ka]--;cnt[gx][kb]=(cnt[gx][kb]||0)+1;
+              cnt[gy][kb]--;cnt[gy][ka]=(cnt[gy][ka]||0)+1;
+              var after=sq(gx,ka)+sq(gx,kb)+sq(gy,ka)+sq(gy,kb);
+              if(after<before){
+                A.assigned=gy;B.assigned=gx;
+                memberOf[gx][i2]=B;memberOf[gy][j2]=A;changed=true;
+              } else {
+                cnt[gx][ka]++;cnt[gx][kb]--;cnt[gy][kb]++;cnt[gy][ka]--;
+              }
+            }
+          }
+        }
+        if(!changed)break;
+      }
+    }
+  }
+
+  // 核心分配：pool → n 組，每組名額 = sizes[i]，打散 spreadFks
+  function assignBalanced(pool, gIds, sizes, spreadFks, concFks, concModes, pieceMax){
+    if(concFks&&concFks.length){assignConcentrated(pool,gIds,sizes,concFks,spreadFks,concModes,pieceMax);return;}
+    var n=gIds.length;
+    var groupAssigned={}; // gId → count of each key
+    var quotas={};
+    gIds.forEach(function(gId,i){ quotas[gId]=sizes[i]; groupAssigned[gId]={}; });
+
+    function getKey(d){
+      if(!spreadFks.length) return '__all__';
+      return spreadFks.map(function(fk){return d[fk]||'';}).join('|');
+    }
+
+    // 按打散欄位分桶，大桶優先
+    var bucketMap={};
+    shuffle(pool).forEach(function(d){
+      var k=getKey(d);
+      bucketMap[k]=bucketMap[k]||[];
+      bucketMap[k].push(d);
+    });
+    var buckets=Object.values(bucketMap).sort(function(a,b){return b.length-a.length;});
+
+    buckets.forEach(function(bucket){
+      bucket.forEach(function(d){
+        var key=getKey(d);
+        // 找「有名額」且「此 key 人數最少」的組（同名次則選已放人數最少的組）
+        var bestId=null, bestKeyCount=Infinity, bestTotal=Infinity;
+        gIds.forEach(function(gId){
+          if(quotas[gId]<=0) return;
+          var kc=groupAssigned[gId][key]||0;
+          var total=sizes[gIds.indexOf(gId)]-quotas[gId];
+          if(kc<bestKeyCount||(kc===bestKeyCount&&total<bestTotal)){
+            bestKeyCount=kc; bestTotal=total; bestId=gId;
+          }
+        });
+        if(bestId!==null){
+          d.assigned=bestId;
+          groupAssigned[bestId][key]=(groupAssigned[bestId][key]||0)+1;
+          quotas[bestId]--;
+        }
+      });
+    });
+  }
+
+  var NOTE_NONE=/^(無|无|沒有|没有|否|none|n\/a|na|-|—|\.)$/i;
+  // 只認「有明確同組意圖」的句子；健康、行政、同寢、不想同組、隨機分組等一律忽略
+  function noteClauses(note){
+    var t=String(note||'').trim();
+    if(!t||NOTE_NONE.test(t))return [];
+    return t.split(/[,，。；;\n]+/).map(function(x){return x.trim();}).filter(function(c){
+      if(!c)return false;
+      if(/隨機|分兩組|分成|分[二三四五六七八九十0-9]+組/.test(c))return false;
+      if(!/同組|同一組|一組|同小組|一起|第\s*[0-9一二兩三四五六七八九十]+\s*組|小組\s*[0-9]/.test(c))return false;
+      if(/不希望|不要|不想|避免|勿|別跟|分開|分散/.test(c))return false;
+      if(/寢|房|車|禱告|主題/.test(c)&&!/同組|同一組|一組/.test(c))return false;
+      return true;
+    });
+  }
+  // 「不希望跟某某同組」→ 盡量分開
+  function avoidClauses(note){
+    var t=String(note||'').trim();
+    if(!t||NOTE_NONE.test(t))return [];
+    return t.split(/[,，。；;\n]+/).map(function(x){return x.trim();}).filter(function(c){
+      return c&&/(不希望|不要|不想|避免|別)/.test(c)&&/(同組|同一組|一組|同小組)/.test(c);
+    });
+  }
+  function hasNote(d){return noteClauses(d.note).length>0||avoidClauses(d.note).length>0;}
+  var CN_NUM={'一':1,'二':2,'兩':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9,'十':10};
+  function cnToNum(t){
+    if(/^\d+$/.test(t))return parseInt(t,10);
+    if(t.length===1)return CN_NUM[t]||0;
+    if(t.charAt(0)==='十')return 10+(CN_NUM[t.charAt(1)]||0);
+    if(t.charAt(t.length-1)==='十')return (CN_NUM[t.charAt(0)]||0)*10;
+    if(t.length===2)return (CN_NUM[t.charAt(0)]||0)*10+(CN_NUM[t.charAt(1)]||0);
+    return 0;
+  }
+  function noteToGroup(note){
+    var i;
+    for(i=0;i<groups.length;i++){ if(groups[i].name&&groups[i].name.length>=2&&note.indexOf(groups[i].name)>=0)return groups[i]; }
+    var m=/第\s*([0-9]+|[一二兩三四五六七八九十]{1,3})\s*(?:小)?組/.exec(note)||/小組\s*([0-9]+|[一二兩三四五六七八九十]{1,3})/.exec(note)||/(?:^|[^0-9同])([0-9]+)\s*組/.exec(note);
+    if(m){var num=cnToNum(m[1]);if(num>=1&&num<=groups.length)return groups[num-1];}
+    return null;
+  }
+  // 解析備註：組號 → 指定組；姓名 → 與這些人同組（A跟B、ABCD 要一起）
+  function applyNotes(data, noted, info, ctx){
+    var byName={};
+    data.forEach(function(d){if(d.name){(byName[d.name]=byName[d.name]||[]).push(d);}});
+    var names=Object.keys(byName).filter(function(n){return n.length>=2;});
+    var parent={};
+    function find(x){while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x];}return x;}
+    function union(a,b){a=find(a);b=find(b);if(a!==b)parent[a]=b;}
+    var byId={};data.forEach(function(d){byId[d.id]=d;parent[d.id]=d.id;});
+    var cluNote={},linked={};
+    noted.forEach(function(d){
+     noteClauses(d.note).forEach(function(cl){
+      var hits=[];
+      names.forEach(function(n){
+        if(cl.indexOf(n)>=0){
+          var c=byName[n].filter(function(o){return o!==d;});
+          if(byName[n].length>1&&c.length!==0){ if(info.ambig.indexOf(n)<0)info.ambig.push(n); return; }
+          c.forEach(function(o){hits.push(o);});
+        }
+      });
+      // 備註寫「某某教會／某某學校／某某團契」→ 該教會(學校/團契)的人全部同組
+      ['church','school','fellowship'].forEach(function(fk){
+        var seen={};
+        data.forEach(function(o){
+          var v=String(o[fk]||'').trim();
+          if(!v||isBlankVal(v)||seen[v])return;
+          seen[v]=true;
+          var core=v.replace(/基督教|長老教會|長老會|浸信會|聖教會|教會|福音堂|禮拜堂|堂|會|教/g,'');
+          var hit=(v.length>=2&&cl.indexOf(v)>=0)||(core.length>=2&&cl.indexOf(core)>=0);
+          if(hit){
+            data.forEach(function(o2){
+              if(String(o2[fk]||'').trim()===v&&o2!==d)hits.push(o2);
+            });
+          }
+        });
+      });
+      if(!hits.length){
+        var g=noteToGroup(cl);
+        if(g&&!d.assigned&&ctx.allowed(d).indexOf(String(g.id))>=0){d.assigned=String(g.id);d.isNew=false;info.num++;linked[d.id]=true;return;}
+      }
+      if(!hits.length)return;   // 看不懂就忽略，照一般規則分組
+      // 「翁慕潔要跟王潔恩一組」這種主詞是被點名的人 → 只湊被點名的人，不含寫備註的人
+      var third=/(要|需要|必須|須|得)\s*(跟|和|與)/.test(cl)&&names.some(function(n){return cl.indexOf(n+'要')>=0||cl.indexOf(n+'需要')>=0||cl.indexOf(n+'必須')>=0||cl.indexOf(n+'須')>=0||cl.indexOf(n+'得')>=0;});
+      var includeSelf=!third||cl.indexOf(d.name)>=0||hits.length<2;
+      var first=d;
+      if(includeSelf){linked[d.id]=true;}else{first=hits[0];}
+      hits.forEach(function(o){union(first.id,o.id);linked[o.id]=true;});
+     });
+    });
+    // 組成 cluster
+    var clusters={};
+    Object.keys(linked).forEach(function(k){
+      var id=parseInt(k,10);if(!byId[id])return;
+      var r=find(id);(clusters[r]=clusters[r]||[]).push(byId[id]);
+    });
+    var list=[];
+    Object.keys(clusters).forEach(function(k){
+      var byLabel={};
+      clusters[k].forEach(function(d){var l=ctx.labelOf(d);(byLabel[l]=byLabel[l]||[]).push(d);});
+      Object.keys(byLabel).forEach(function(l){if(byLabel[l].length>=2)list.push(byLabel[l]);});
+    });
+    list.sort(function(a,b){return b.length-a.length;});
+    var allIds=groups.map(function(g){return String(g.id);});
+    var cnt={};allIds.forEach(function(g){cnt[g]=data.filter(function(d){return d.assigned===g;}).length;});
+    list.forEach(function(c){
+      var okIds=ctx.allowed(c[0]);
+      var target='';
+      c.forEach(function(d){if(!target&&d.assigned&&okIds.indexOf(d.assigned)>=0)target=d.assigned;});
+      if(!target){
+        var best=null;
+        okIds.forEach(function(g){if(best===null||cnt[g]<cnt[best])best=g;});
+        target=best;
+      }
+      var added=0;
+      c.forEach(function(d){if(!d.assigned){d.assigned=target;d.isNew=false;added++;}});
+      cnt[target]+=added;
+      info.bundle++;info.bundlePeople+=c.length;
+      c.forEach(function(d){info.lockedIds=info.lockedIds||{};info.lockedIds[d.id]=true;});
+    });
+    // 只有單人被點名而對象不存在/不在名單 → 視為看不懂（已在上面 left 處理）
+  }
+  // 「不希望跟某某同組」：收集配對
+  function collectAvoid(data){
+    var byName={};
+    data.forEach(function(d){if(d.name){(byName[d.name]=byName[d.name]||[]).push(d);}});
+    var names=Object.keys(byName).filter(function(n){return n.length>=2;});
+    var pairs=[];
+    data.forEach(function(d){
+      avoidClauses(d.note).forEach(function(cl){
+        names.forEach(function(n){
+          if(cl.indexOf(n)>=0&&byName[n].length===1&&byName[n][0]!==d)pairs.push([d,byName[n][0]]);
+        });
+      });
+    });
+    return pairs;
+  }
+  function resolveAvoid(data, pairs, locked, info){
+    var partners={};
+    pairs.forEach(function(pr){
+      (partners[pr[0].id]=partners[pr[0].id]||[]).push(pr[1].id);
+      (partners[pr[1].id]=partners[pr[1].id]||[]).push(pr[0].id);
+    });
+    var byId={};data.forEach(function(d){byId[d.id]=d;});
+    function conflictIn(person,gid){
+      return (partners[person.id]||[]).some(function(pid){return byId[pid]&&byId[pid].assigned===gid;});
+    }
+    pairs.forEach(function(pr){
+      var A=pr[0],B=pr[1];
+      if(!A.assigned||!B.assigned)return;
+      if(A.assigned!==B.assigned){info.avoidOk++;return;}
+      var movers=[A,B].filter(function(x){return !locked[x.id];});
+      var done=false;
+      movers.forEach(function(m){
+        if(done)return;
+        var best=null,bs=-1;
+        data.forEach(function(c){
+          if(c===m||!c.assigned||c.assigned===m.assigned||locked[c.id])return;
+          if(c.gender!==m.gender)return;
+          if(String(m.group||'')!==String(c.group||''))return;
+          if(conflictIn(m,c.assigned)||conflictIn(c,m.assigned))return;
+          var sc=0;
+          if(m.school&&m.school===c.school)sc+=2;
+          if(m.church&&m.church===c.church)sc+=2;
+          if(m.grade&&m.grade===c.grade)sc+=1;
+          if(sc>bs){bs=sc;best=c;}
+        });
+        if(best){var t=m.assigned;m.assigned=best.assigned;best.assigned=t;done=true;}
+      });
+      if(done)info.avoidOk++;else info.avoidFail.push(A.name+'／'+B.name);
+    });
+  }
+  function run() {
+    var data=window.Gdata||[];
+    var n=Math.max(1,parseInt(ge('G_groupNum').value)||3);
+
+    // 確保有足夠的組別
+    while(groups.length<n){groups.push({id:nextGid,name:'小組'+(groups.length+1)});nextGid++;}
+
+    var pool=data.filter(function(d){return !d.assigned;});
+    if(!pool.length){alert('目前沒有未分組的學員');return false;}
+
+    // 設定檢查
+    var checked=getChecked();
+    var sp=checked.filter(function(o){return o.type==='spread';});
+    var gr=checked.filter(function(o){return o.type==='group';});
+    var spreadFks=sp.map(function(o){return o.fk;});
+    var concFks=gr.map(function(o){return o.fk;});
+    var concModes=gr.map(function(o){return o.mode;});
+    var pieceMax=Math.max(2,parseInt(ge('G_pieceMax')&&ge('G_pieceMax').value,10)||3);
+
+    // 國高中分開：鐵律。勾選，或資料裡同時有國中與高中時一律強制
+    var distinctG={};data.forEach(function(d){var v=String(d.group||'').trim();if(v)distinctG[v]=1;});
+    var splitByGroup=Object.keys(distinctG).length>=2&&splitMode==='split';
+    var labelOf=function(d){return splitByGroup?(String(d.group||'').trim()||'（未填）'):'*';};
+
+    // 先決定每個學制分到哪些小組（備註、分組都只能在自己學制的小組內進行）
+    var plan={};
+    var allGroupIds=groups.slice(0,n).map(function(g){return String(g.id);});
+    if(splitByGroup){
+      var gv={};
+      pool.forEach(function(d){var v=labelOf(d);gv[v]=(gv[v]||0)+1;});
+      var labels=Object.keys(gv).sort(function(a,b){return gv[b]-gv[a];});
+      var total0=pool.length,remaining=n,idx=0;
+      labels.forEach(function(label,i){
+        var subN;
+        if(i===labels.length-1){subN=remaining;}
+        else{
+          subN=Math.max(1,Math.round(gv[label]/total0*n));
+          subN=Math.min(subN,remaining-(labels.length-1-i));
+          remaining-=subN;
+        }
+        plan[label]=allGroupIds.slice(idx,idx+subN);idx+=subN;
+      });
+    } else { plan['*']=allGroupIds; }
+    var ctx={labelOf:labelOf,allowed:function(d){return plan[labelOf(d)]||allGroupIds;}};
+
+    // 有「分組備註」的人：不套用任何規則（寫組號→放該組；寫姓名→與那些人同組）
+    var noted=pool.filter(hasNote);
+    var info={num:0,bundle:0,bundlePeople:0,left:[],ambig:[],avoidOk:0,avoidFail:[]};
+    var locked={};
+    if(noted.length) applyNotes(data,noted,info,ctx);
+    Object.keys(info.lockedIds||{}).forEach(function(k){locked[k]=true;});
+    data.forEach(function(d){if(d.assigned&&hasNote(d))locked[d.id]=true;});
+    var avoidPairs=collectAvoid(data);
+    pool=pool.filter(function(d){return !d.assigned;});
+
+    // 各學制在自己的小組內分配
+    Object.keys(plan).forEach(function(label){
+      var sub=pool.filter(function(d){return labelOf(d)===label;});
+      var subGIds=plan[label];
+      if(!sub.length||!subGIds.length)return;
+      var sizes=calcSizes(sub.length, subGIds.length, existingCounts(subGIds));
+      assignBalanced(sub, subGIds, sizes, spreadFks, concFks, concModes, pieceMax);
+    });
+
+    pool.forEach(function(d){d.isNew=false;});
+    if(avoidPairs.length)resolveAvoid(data,avoidPairs,locked,info);
+    render();
+    if(noted.length||avoidPairs.length){
+      var msg='📌 偵測到 '+(noted.length)+' 筆分組要求（其他備註如健康、行政、同寢一律忽略）：';
+      var parts=[];
+      if(info.num)parts.push('依組號/組名放入 '+info.num+' 人');
+      if(info.bundle)parts.push(info.bundle+' 組「要一起」共 '+info.bundlePeople+' 人已放在同一小組');
+      if(avoidPairs.length)parts.push('「不同組」'+avoidPairs.length+' 組：已分開 '+info.avoidOk+(info.avoidFail.length?'，<b>無法分開：'+esc(info.avoidFail.join('、'))+'</b>':''));
+      msg+=parts.length?parts.join('，')+'。':'';
+      if(info.ambig.length)msg+=' 同名無法判斷：'+esc(info.ambig.join('、'))+'。';
+      ge('G_hint').innerHTML='<span style="color:#7a5a00">'+msg+'</span>';
+    }
+    return true;
+  }
+
+  function rerunAll(){
+    var data=window.Gdata||[],mentors=window.Gmentors||[];
+    var assigned=data.some(function(d){return d.assigned;})||mentors.some(function(m){return m.assigned;});
+    if(assigned&&!confirm('將清除目前所有學員'+(hasMentors?'與輔導':'')+'的分組（含手動拖移的結果），並依上方條件重新分組。確定要全部重新分組嗎？'))return;
+    var snapD=data.map(function(d){return [d.assigned,d.isNew];});
+    var snapM=mentors.map(function(m){return m.assigned;});
+    data.forEach(function(d){d.assigned='';d.isNew=false;});
+    mentors.forEach(function(m){m.assigned='';});
+    var ok=run();
+    if(!ok){
+      data.forEach(function(d,i){d.assigned=snapD[i][0];d.isNew=snapD[i][1];});
+      mentors.forEach(function(m,i){m.assigned=snapM[i];});
+      render();return;
+    }
+    if(hasMentors&&mentors.length)assignMentors();
+  }
+  function normChurch(t){
+    return String(t||'').trim().replace(/中華基督教|基督教|長老教會|長老會|浸信會|聖教會|教會|福音堂|禮拜堂|堂|會/g,'');
+  }
+  function normSchool(t){
+    return String(t||'').trim().replace(/國立|市立|私立|縣立|臺北市立|台北市立|高級中學|高級中等學校|高級工業職業學校|高級商業職業學校|高中|中學|學校|高工|高商/g,'');
+  }
+  function sameVal(a,b,norm){
+    var x=String(a||'').trim(),y=String(b||'').trim();
+    if(!x||!y||x==='無'||y==='無'||x==='否'||y==='否')return false;
+    if(x===y)return true;
+    var nx=norm(x),ny=norm(y);
+    if(nx.length<2||ny.length<2)return false;
+    return nx===ny||(nx.length>=3&&ny.indexOf(nx)>=0)||(ny.length>=3&&nx.indexOf(ny)>=0);
+  }
+  function assignMentors() {
+    var mentors=window.Gmentors||[],students=window.Gdata||[];
+    var unassigned=mentors.filter(function(m){return !m.assigned;});
+    if(!unassigned.length){alert('所有輔導已分組');return;}
+    if(!groups.length){alert('請先建立小組');return;}
+    var mode=ge('G_mentorMode')?ge('G_mentorMode').value:'random';
+    var gids=groups.map(function(g){return String(g.id);}),n=gids.length;
+    var ex=gids.map(function(g){return mentors.filter(function(m){return m.assigned===g;}).length;});
+    var quota=calcSizes(unassigned.length,n,ex);
+    var info=ge('G_mentorInfo');
+    var hasStu=students.some(function(d){return d.assigned;});
+    if(mode==='random'||!hasStu){
+      shuffle(unassigned).forEach(function(m){
+        var order=[],i;for(i=0;i<n;i++)if(quota[i]>0)order.push(i);
+        var gi=order[0];quota[gi]--;m.assigned=gids[gi];
+        // 輪流：把用過的往後排，達到均分
+      });
+      render();
+      if(info)info.textContent=(mode!=='random'&&!hasStu)?'尚未分學員，已改為隨機分配（先分學員再分輔導才能比對）。':'';
+      return;
+    }
+    var priC=mode==='church',wC=priC?100:10,wS=priC?10:100;
+    var cand=unassigned.map(function(m){
+      var sc=gids.map(function(g){
+        var c=0,sch=0;
+        students.forEach(function(d){
+          if(d.assigned!==g)return;
+          if(sameVal(m.church,d.church,normChurch))c++;
+          if(sameVal(m.school,d.school,normSchool))sch++;
+        });
+        return {score:c*wC+sch*wS,c:c,s:sch};
+      });
+      var mx=0;sc.forEach(function(x){if(x.score>mx)mx=x.score;});
+      return {m:m,sc:sc,max:mx,r:Math.random()};
+    });
+    cand.sort(function(a,b){return b.max-a.max||a.r-b.r;});
+    var stat={church:0,school:0,rand:0};
+    var rest=[];
+    cand.forEach(function(x){
+      var bi=-1,bs=0;
+      x.sc.forEach(function(v,i){
+        if(quota[i]>0&&v.score>bs){bs=v.score;bi=i;}
+      });
+      if(bi<0){rest.push(x.m);return;}
+      quota[bi]--;x.m.assigned=gids[bi];
+      if(x.sc[bi].c>0&&(priC||x.sc[bi].s===0))stat.church++;else stat.school++;
+    });
+    shuffle(rest).forEach(function(m){
+      var i;for(i=0;i<n;i++)if(quota[i]>0)break;
+      if(i<n){quota[i]--;m.assigned=gids[i];stat.rand++;}
+    });
+    render();
+    if(info)info.textContent='輔導 '+unassigned.length+' 人：依'+(priC?'教會（其次學校）':'學校（其次教會）')+'配到同組 '+(stat.church+stat.school)+' 人，沒有可比對的 '+stat.rand+' 人隨機分配。';
+  }
+  function chipHTML(d) {
+    var cross=isXian(d)?CROSS_SVG:'';
+    var newMark=d.isNew?'<span class="new-pill">新</span>':'';
+    var mentorMark=d.isMentor?'<span class="mentor-pill">輔</span>':'';
+    var meta=[];
+    if(!d.isMentor){
+      if(disp.showGrade&&d.grade)meta.push(d.group?d.group.replace('組','')+d.grade:d.grade);
+      if(disp.showSchool&&d.school)meta.push(d.school.length>7?d.school.slice(0,7)+'…':d.school);
+      if(disp.showChurch&&d.church&&d.church!=='無')meta.push(d.church.length>7?d.church.slice(0,7)+'…':d.church);
+      if(disp.showRegion&&d.region)meta.push(d.region);
+    } else {
+      if(d.school)meta.push(d.school.length>7?d.school.slice(0,7)+'…':d.school);
+      if(d.church&&d.church!=='無')meta.push(d.church.length>7?d.church.slice(0,7)+'…':d.church);
+      if(d.region)meta.push(d.region);
+    }
+    var hasFellow=!d.isMentor&&d.fellowship&&d.fellowship.trim()&&['無','N/A','none','no','null'].indexOf(d.fellowship.trim().toLowerCase())===-1;
+    var fellowLine=disp.showFellow&&hasFellow?'<span class="cm" style="color:#4e937a">'+esc(d.fellowship.slice(0,12))+'</span>':'';
+    var noteLine='',noteMark='';
+    if(!d.isMentor&&hasNote(d)){
+      noteMark='<span class="note-pill">📌</span>';
+      noteLine='<span class="cm" style="color:#9a6b00">'+esc(String(d.note).trim().slice(0,12))+'</span>';
+    }
+    var dtype=d.isMentor?'mentor':'student';
+    return '<div class="chip'+(d.isNew?' new-member':'')+(d.isMentor?' is-mentor':'')+'" data-id="'+d.id+'" data-g="'+esc(d.gender)+'"'+
+      ' draggable="true"'+
+      ' ondragstart="G.dragStart(event,'+d.id+',\''+dtype+'\')"'+
+      ' ondragend="G.dragEnd(event)"'+
+      ' onclick="G.chipMenu(event,'+d.id+',\''+dtype+'\')"'+
+      ' title="'+esc(d.name)+' | '+(d.isMentor?'輔導':'學員')+'（點一下可選擇移到哪一組）'+(noteMark?' | 備註：'+esc(d.note):'')+'">'+
+      '<span class="cn">'+cross+esc(d.name)+newMark+mentorMark+noteMark+'</span>'+
+      (meta.length?'<span class="cm">'+meta.map(esc).join('・')+'</span>':'')+
+      fellowLine+noteLine+'</div>';
+  }
+  function render() {
+    var data=window.Gdata||[], mentors=window.Gmentors||[];
+    var filtered=getFiltered(), fids=new Set(filtered.map(function(d){return d.id;}));
+    var pool=filtered.filter(function(d){return !d.assigned;});
+    ge('G_pool').innerHTML=pool.length?pool.map(chipHTML).join(''):'<span style="font-size:12px;color:#aaa;padding:8px">全部已分組</span>';
+    ge('G_poolCnt').textContent=pool.length;
+    if(hasMentors){
+      var mp=mentors.filter(function(m){return !m.assigned;});
+      ge('G_mPool').innerHTML=mp.length?mp.map(chipHTML).join(''):'<span style="font-size:12px;color:#aaa;padding:8px">全部已分組</span>';
+      ge('G_mPoolCnt').textContent=mp.length;
+    }
+    var total=filtered.length,assigned=filtered.filter(function(d){return d.assigned;}).length;
+    var boys=filtered.filter(function(d){return d.gender==='男';}).length;
+    var girls=filtered.filter(function(d){return d.gender==='女';}).length;
+    var xian=filtered.filter(function(d){return isXian(d);}).length;
+    var newC=filtered.filter(function(d){return d.isNew;}).length;
+    var sh='<div class="stat">學員 <b>'+total+'</b> 人</div>'+
+      '<div class="stat">已分組 <b>'+assigned+'</b>　未分組 <b>'+(total-assigned)+'</b></div>'+
+      '<div class="stat">男 <b>'+boys+'</b>　女 <b>'+girls+'</b></div>';
+    if(xian)sh+='<div class="stat">基督徒 <b>'+xian+'</b></div>';
+    if(newC)sh+='<div class="stat hl">新學員 <b>'+newC+'</b></div>';
+    if(hasMentors){var mt=mentors.length,ma=mentors.filter(function(m){return m.assigned;}).length;sh+='<div class="stat ms">輔導 <b>'+mt+'</b> 人，<b>'+ma+'</b> 已分組</div>';}
+    ge('G_stats').innerHTML=sh;
+    ge('G_groupsGrid').innerHTML=groups.map(function(g){
+      var members=data.filter(function(d){return d.assigned===String(g.id)&&fids.has(d.id);});
+      var gMentors=hasMentors?mentors.filter(function(m){return m.assigned===String(g.id);}):[];
+      var b=members.filter(function(d){return d.gender==='男';}).length;
+      var gi=members.filter(function(d){return d.gender==='女';}).length;
+      var ni=members.filter(function(d){return d.isNew;}).length;
+      var newBadge=ni?'<span class="new-badge-grp">+'+ni+'新</span>':'';
+      var mSec=hasMentors?
+        '<div class="mentor-divider"><span class="mentor-divider-label">輔導</span><span class="mentor-divider-count">'+gMentors.length+' 人</span></div>'+
+        '<div class="mentor-body" ondragover="G.dragOver(event,this)" ondrop="G.drop2(event,'+g.id+',\'mentor\')">'+
+        (gMentors.length?gMentors.map(chipHTML).join(''):'<span style="font-size:11px;color:#9fc4b0;padding:2px">拖曳至此</span>')+'</div>':'';
+      return '<div class="group-col">'+
+        '<div class="group-header"><span contenteditable="true" onblur="G.renameGroup('+g.id+',this.textContent)">'+esc(g.name)+'</span>'+
+        newBadge+'<span class="group-count">'+members.length+'人 男'+b+'女'+gi+'</span>'+
+        '<button class="del-btn" onclick="G.removeGroup('+g.id+')">刪</button></div>'+
+        mSec+
+        '<div class="group-body" ondragover="G.dragOver(event,this)" ondrop="G.drop2(event,'+g.id+',\'student\')">'+
+        (members.length?members.map(chipHTML).join(''):'<span style="font-size:11px;color:#bbb;padding:4px">拖曳至此</span>')+
+        '</div></div>';
+    }).join('');
+    var un=data.filter(function(d){return !d.assigned;}).length;
+    var unm=hasMentors?(window.Gmentors||[]).filter(function(m){return !m.assigned;}).length:0;
+    var note=ge('G_dlNote');
+    var parts=[];if(un>0)parts.push(un+' 位學員');if(unm>0)parts.push(unm+' 位輔導');
+    note.textContent=parts.length?'尚有 '+parts.join('、')+' 未分組':'全部已分組 ✓';
+    note.className='dl-note'+(parts.length?' warn':'');
+    ge('G_groupsGrid').style.display=gView==='drag'?'':'none';
+    ge('G_groupsGrid').className='groups-grid'+(ge('G_layout')&&ge('G_layout').value==='horiz'?' horiz':'');
+    ge('G_statsWrap').style.display=gView==='stats'?'block':'none';
+    if(gView==='stats')renderStats();
+  }
+  var gView='drag';
+  var STAT_DIMS=[{k:'school',l:'學校'},{k:'church',l:'教會'},{k:'fellowship',l:'團契'},{k:'region',l:'地區'},{k:'grade',l:'年級'},{k:'group',l:'國高中'}];
+  var statSel=null;
+  var statCols={sname:true,mname:true};
+  function setStatCol(k,v){statCols[k]=v;render();}
+  function autoDims(){
+    var out=[];
+    getChecked().forEach(function(o){
+      if(o.fk!=='gender'&&out.indexOf(o.fk)<0&&STAT_DIMS.some(function(d){return d.k===o.fk;}))out.push(o.fk);
+    });
+    return out.length?out:['school'];
+  }
+  function curDims(){return statSel||autoDims();}
+  function setStatDim(k,v){
+    var c=curDims().slice(),i=c.indexOf(k);
+    if(v&&i<0)c.push(k);if(!v&&i>=0)c.splice(i,1);
+    statSel=c.length?c:['school'];render();
+  }
+  function buildStatDims(){
+    var c=curDims();
+    ge('G_statDims').innerHTML=STAT_DIMS.map(function(d){
+      return '<label style="margin-right:8px"><input type="checkbox" '+(c.indexOf(d.k)>=0?'checked ':'')+
+        'onchange="G.setStatDim(\''+d.k+'\',this.checked)">'+d.l+'</label>';
+    }).join('')+'<span style="color:#bbb;margin:0 6px">|</span>名單：'+
+      '<label style="margin-right:8px"><input type="checkbox" '+(statCols.sname?'checked ':'')+'onchange="G.setStatCol(\'sname\',this.checked)">學生姓名</label>'+
+      (hasMentors?'<label style="margin-right:8px"><input type="checkbox" '+(statCols.mname?'checked ':'')+'onchange="G.setStatCol(\'mname\',this.checked)">輔導姓名</label>':'');
+  }
+  function setView(v){
+    gView=v;
+    ge('G_vtabDrag').className='vtab'+(v==='drag'?' on':'');
+    ge('G_vtabStats').className='vtab'+(v==='stats'?' on':'');
+    render();
+  }
+  function statRows(){
+    var data=window.Gdata||[],mentors=window.Gmentors||[];
+    var dims=curDims();
+    var list=groups.map(function(g){return{id:String(g.id),name:g.name};});
+    var hasUn=data.some(function(d){return !d.assigned;})||mentors.some(function(m){return !m.assigned;});
+    if(hasUn)list.push({id:'',name:'未分組',un:true});
+    var rows=list.map(function(g){
+      var mem=data.filter(function(d){return String(d.assigned||'')===g.id;});
+      var ms=mentors.filter(function(m){return String(m.assigned||'')===g.id;});
+      var comps=dims.map(function(dim){
+        var map={},order=[];
+        mem.forEach(function(d){
+          var k=String(d[dim]||'').trim();
+          var none=!k||((dim==='church'||dim==='fellowship')&&/^(無|无|否|沒有|没有|none|n\/a|-|—)$/i.test(k));
+          if(none)k=dim==='church'?'無教會':dim==='fellowship'?'無團契':'未填';
+          if(!map[k]){map[k]={m:0,f:0,o:0};order.push(k);}
+          if(d.gender==='男')map[k].m++;else if(d.gender==='女')map[k].f++;else map[k].o++;
+        });
+        order.sort(function(x,y){
+          var tx=map[x].m+map[x].f+map[x].o,ty=map[y].m+map[y].f+map[y].o;
+          return ty-tx||(x<y?-1:1);
+        });
+        return {
+          text:order.map(function(k){return k+'（'+map[k].m+'/'+map[k].f+'）';}).join('、'),
+          html:order.map(function(k){
+            return esc(k)+'（'+(map[k].m?'<span class="gb">'+map[k].m+'</span>':'0')+'/'+(map[k].f?'<span class="gg">'+map[k].f+'</span>':'0')+'）';
+          }).join('、')
+        };
+      });
+      var b=mem.filter(function(d){return d.gender==='男';}).length;
+      var gi=mem.filter(function(d){return d.gender==='女';}).length;
+      var ratio=[];if(b)ratio.push('男'+b);if(gi)ratio.push('女'+gi);
+      if(mem.length-b-gi)ratio.push('其他'+(mem.length-b-gi));
+      return{name:g.name,un:g.un,mentors:ms.map(function(m){return m.name;}).join('、'),
+        students:mem.map(function(d){return d.name;}).join('、'),
+        comps:comps.map(function(c){return c.text;}),compsHtml:comps.map(function(c){return c.html;}),ratio:ratio.join('、'),ratioHtml:(b?'<span class="gb">男'+b+'</span>':'')+(b&&gi?'、':'')+(gi?'<span class="gg">女'+gi+'</span>':'')+((mem.length-b-gi)?'、其他'+(mem.length-b-gi):''),total:mem.length,b:b,f:gi};
+    });
+    return rows;
+  }
+  function renderStats(){
+    var rows=statRows();
+    var showM=hasMentors&&statCols.mname, showS=statCols.sname;
+    var dimsL=curDims().map(function(k){return STAT_DIMS.filter(function(d){return d.k===k;})[0].l;});
+    buildStatDims();
+    var html='<tr><th>組號</th>'+(showM?'<th>輔導</th>':'')+(showS?'<th>學生姓名</th>':'')+
+      dimsL.map(function(l){return '<th>學生組成（'+l+'）</th>';}).join('')+'<th>性別比例</th><th>總人數</th></tr>';
+    var tb=0,tf=0,tt=0,r0=curDims().map(function(){return '<td></td>';}).join('');
+    rows.forEach(function(r){
+      tb+=r.b;tf+=r.f;tt+=r.total;
+      html+='<tr'+(r.un?' class="unas"':'')+'><td>'+esc(r.name)+'</td>'+
+        (showM?'<td>'+esc(r.mentors||'—')+'</td>':'')+(showS?'<td>'+esc(r.students||'—')+'</td>':'')+
+        r.compsHtml.map(function(c){return '<td>'+(c||'—')+'</td>';}).join('')+'<td class="num">'+(r.ratioHtml||'—')+'</td><td class="num">'+r.total+'</td></tr>';
+    });
+    html+='<tr class="tot"><td>合計</td>'+(showM?'<td></td>':'')+(showS?'<td></td>':'')+r0+'<td class="num">男'+tb+'、女'+tf+'</td><td class="num">'+tt+'</td></tr>';
+    ge('G_statTable').innerHTML=html;
+  }
+  function dlStats(){
+    var rows=statRows();
+    var showM=hasMentors&&statCols.mname, showS=statCols.sname;
+    var head=['組號'].concat(showM?['輔導']:[]).concat(showS?['學生姓名']:[]).concat(curDims().map(function(k){return '學生組成（'+STAT_DIMS.filter(function(d){return d.k===k;})[0].l+'）';})).concat(['性別比例','總人數']);
+    var out=rows.map(function(r){return[r.name].concat(showM?[r.mentors]:[]).concat(showS?[r.students]:[]).concat(r.comps).concat([r.ratio,r.total]);});
+    triggerDl(makeCSV(out,head),'分組統計_'+nowTs()+'.csv');
+  }
+  function dragStart(e,id,type){dragId=id;dragType=type;e.target.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+  function dragEnd(e){e.target.classList.remove('dragging');document.querySelectorAll('.drag-over').forEach(function(el){el.classList.remove('drag-over');});}
+  function dragOver(e,el){e.preventDefault();el.classList.add('drag-over');}
+  function drop2(e,gid,targetType){
+    e.preventDefault();document.querySelectorAll('.drag-over').forEach(function(el){el.classList.remove('drag-over');});
+    if(dragId===null)return;
+    if(dragType==='mentor'){var m=(window.Gmentors||[]).find(function(x){return x.id===dragId;});if(m)m.assigned=gid==='__pool__'?'':String(gid);}
+    else{var d=(window.Gdata||[]).find(function(x){return x.id===dragId;});if(d){d.assigned=gid==='__pool__'?'':String(gid);d.isNew=false;}}
+    dragId=null;dragType=null;render();
+  }
+  function closeMenu(){var m=document.getElementById('G_moveMenu');if(m&&m.parentNode)m.parentNode.removeChild(m);}
+  var menuBound=false;
+  function moveTo(id,type,gid){
+    if(type==='mentor'){var m=(window.Gmentors||[]).find(function(x){return x.id===id;});if(m)m.assigned=gid==='__pool__'?'':String(gid);}
+    else{var d=(window.Gdata||[]).find(function(x){return x.id===id;});if(d){d.assigned=gid==='__pool__'?'':String(gid);d.isNew=false;}}
+    closeMenu();render();
+  }
+  function chipMenu(e,id,type){
+    if(e&&e.stopPropagation)e.stopPropagation();
+    closeMenu();
+    var data=window.Gdata||[],mentors=window.Gmentors||[];
+    var person=(type==='mentor'?mentors:data).find(function(x){return x.id===id;});
+    if(!person)return;
+    var cur=person.assigned||'';
+    var cnt=function(g){return data.filter(function(d){return d.assigned===g;}).length;};
+    var html='<div class="mm-title">'+esc(person.name)+' 移到…</div>'+
+      '<button type="button" class="'+(cur===''?'cur':'')+'" onclick="G.moveTo('+id+',\''+type+'\',\'__pool__\')"><span>未分組</span><span>'+data.filter(function(d){return !d.assigned;}).length+'</span></button>'+
+      groups.map(function(g){
+        var gid=String(g.id);
+        return '<button type="button" class="'+(cur===gid?'cur':'')+'" onclick="G.moveTo('+id+',\''+type+'\',\''+gid+'\')"><span>'+esc(g.name)+(cur===gid?'（目前）':'')+'</span><span>'+cnt(gid)+'人</span></button>';
+      }).join('');
+    var div=document.createElement('div');
+    div.id='G_moveMenu';div.className='move-menu';div.innerHTML=html;
+    div.onclick=function(ev){if(ev&&ev.stopPropagation)ev.stopPropagation();};
+    document.body.appendChild(div);
+    var x=(e&&e.clientX)||40,y=(e&&e.clientY)||40;
+    var w=div.offsetWidth||180,h=div.offsetHeight||200;
+    var vw=window.innerWidth||1000,vh=window.innerHeight||800;
+    div.style.left=Math.max(4,Math.min(x,vw-w-8))+'px';
+    div.style.top=Math.max(4,Math.min(y,vh-h-8))+'px';
+    if(!menuBound){
+      menuBound=true;
+      document.addEventListener('click',closeMenu);
+      document.addEventListener('keydown',function(ev){if(ev.key==='Escape')closeMenu();});
+    }
+  }
+  function addGroup(){groups.push({id:nextGid,name:'小組'+(groups.length+1)});nextGid++;render();}
+  function removeGroup(id){
+    (window.Gdata||[]).forEach(function(d){if(d.assigned===String(id))d.assigned='';});
+    (window.Gmentors||[]).forEach(function(m){if(m.assigned===String(id))m.assigned='';});
+    groups=groups.filter(function(g){return g.id!==id;}); render();
+  }
+  function renameGroup(id,name){var g=groups.find(function(g){return g.id===id;});if(g&&name.trim())g.name=name.trim();}
+  function gname(id){return id?(groups.find(function(g){return String(g.id)===String(id);})||{name:''}).name:'';}
+  function dl(mode){
+    var data=window.Gdata||[],mentors=window.Gmentors||[];
+    var ah=fmap.assignedCol||'小組',bh=fmap.assignedCol?headers:headers.concat(['小組']);
+    var sRows=data.map(function(d){return bh.map(function(h){
+      if(h===ah||(!fmap.assignedCol&&h==='小組'))return gname(d.assigned);
+      if(h===fmap.name)return d.name; return d.raw[h]||'';
+    });});
+    if(mode==='merged'){
+      var mh=['身份'].concat(bh);
+      var allRows=sRows.map(function(r){return['學員'].concat(r);});
+      if(hasMentors)mentors.forEach(function(m){
+        allRows.push(['輔導'].concat(bh.map(function(h){
+          if(h===ah||(!fmap.assignedCol&&h==='小組'))return gname(m.assigned);
+          if(h===fmap.name)return m.name; return m.raw[h]||'';
+        })));
+      });
+      triggerDl(makeCSV(allRows,mh),'分組結果_合併_'+nowTs()+'.csv');
+    } else {
+      triggerDl(makeCSV(sRows,bh),'分組結果_學員_'+nowTs()+'.csv');
+      if(hasMentors){
+        var mRows=mentors.map(function(m){return[gname(m.assigned),m.name,m.gender,m.church||'',m.region||''];});
+        setTimeout(function(){triggerDl(makeCSV(mRows,['小組','姓名','性別','教會','地區']),'分組結果_輔導_'+nowTs()+'.csv');},300);
+      }
+    }
+  }
+  function reset(){
+    rawData=[];headers=[];rawMentor=[];mentorHeaders=[];groups=[];nextGid=1;dragId=null;dragType=null;
+    hasMentors=false;pendStudent=null;pendMentor=null;
+    Object.keys(fmap).forEach(function(k){fmap[k]='';});mfmap={};
+    disp={showSchool:true,showGrade:true,showChurch:true,showFellow:true,showRegion:true};
+    window.Gdata=[];window.Gmentors=[];
+    ge('G_upload').style.display='block';ge('G_main').style.display='none';ge('G_mapArea').style.display='none';
+    ge('G_fStudent').value='';ge('G_fMentor').value='';
+    ge('G_fnStudent').style.display='none';ge('G_fnMentor').style.display='none';
+    ge('G_resumeBox').style.display='none';ge('G_mentorPoolSec').style.display='none';
+    ge('G_mentorBar').style.display='none';ge('G_splitDl').style.display='none';
+  }
+  return {drop:drop,pickFile:pickFile,confirmMap:confirmMap,skipMentor:skipMentor,
+    toggleStrat:toggleStrat,setDisp:setDisp,updateHint:updateHint,render:render,run:run,
+    assignMentors:assignMentors,dragStart:dragStart,dragEnd:dragEnd,dragOver:dragOver,
+    drop2:drop2,addGroup:addGroup,removeGroup:removeGroup,renameGroup:renameGroup,dl:dl,reset:reset,
+    setView:setView,dlStats:dlStats,rerunAll:rerunAll,chipMenu:chipMenu,moveTo:moveTo,setStatCol:setStatCol,setMode:setMode,setSplit:setSplit,setStatDim:setStatDim,moveStrat:moveStrat};
+})();
+
+// ═══════════════════════════════════════
+// D — 分寢工具
+// ═══════════════════════════════════════
+var D = (function() {
+  var rawPeople=[], pHeaders=[], rawRooms=[], rHeaders=[];
+  var rooms=[], nextRid=1, dragId=null, pendRoom=null;
+  var fmap={name:'',gender:'',role:'',grade:'',school:'',church:'',fellowship:'',region:'',group:'',note:'',assignedCol:''};
+  var rfmap={roomNo:'',gender:'',capacity:''};
+  var capMap={}, defCap={'男':6,'女':4};
+  var ROLE_COLORS=['#4e937a','#2563a8','#b5446e','#7c5cbf','#c07000','#555','#1a7a5e','#8b3a12'];
+  var roleColorIdx={};
+  function roleColor(role){
+    if(!role)return'#777';
+    if(roleColorIdx[role]===undefined){roleColorIdx[role]=Object.keys(roleColorIdx).length;}
+    return ROLE_COLORS[roleColorIdx[role]%ROLE_COLORS.length];
+  }
+  var FLABELS={name:'姓名',gender:'性別',role:'身份',grade:'年級',school:'學校',church:'教會',fellowship:'學校團契',region:'地區',group:'小組（分組結果）',note:'備註（同寢要求）',assignedCol:'寢室欄（既有分配）'};
+  var RFLABELS={roomNo:'寢室號碼',gender:'性別（男／女）',capacity:'容量（人數）'};
+  var DISP_OPTS=[
+    {key:'showRole',label:'身份',fk:'role'},{key:'showGrade',label:'年級',fk:'grade'},
+    {key:'showSchool',label:'學校',fk:'school'},{key:'showChurch',label:'教會',fk:'church'},
+    {key:'showFellow',label:'團契',fk:'fellowship'},{key:'showRegion',label:'地區',fk:'region'},
+    {key:'showGroup',label:'小組',fk:'group'}
+  ];
+  var disp={showRole:true,showGrade:true,showSchool:false,showChurch:false,showFellow:false,showRegion:false};
+
+  // 排序式策略條件
+  var COND_DEFS=[
+    {fk:'church',label:'教會'},{fk:'fellowship',label:'團契'},{fk:'group',label:'小組'},{fk:'school',label:'學校'},
+    {fk:'region',label:'地區'},{fk:'grade',label:'年級'},{fk:'role',label:'身份'}
+  ];
+  var condState; // 每輪 finish() 時初始化
+  function initCondState(){
+    condState=COND_DEFS.map(function(c){return{fk:c.fk,label:c.label,mode:'group',enabled:false};});
+  }
+  var sortDragIdx=null;
+
+  function hasData(fk){
+    if(!fmap[fk])return false;
+    var s={};(window.Dpeople||[]).forEach(function(d){if(d[fk])s[d[fk]]=1;});
+    return Object.keys(s).length>1;
+  }
+  function getCap(role,gender){
+    if(capMap[role+'__'+gender])return capMap[role+'__'+gender];
+    if(capMap['__'+gender])return capMap['__'+gender];
+    return defCap[gender]||6;
+  }
+  function safeKey(s){return encodeURIComponent(s).replace(/%/g,'_');}
+
+  function drop(e,type){
+    e.preventDefault();e.currentTarget.classList.remove('drag-active');
+    var f=e.dataTransfer.files[0];
+    if(okFile(f))pickFile(f,type);
+    else alert('請上傳 .csv 或 .xlsx 格式的檔案');
+  }
+  function pickFile(f,type){
+    if(!f)return;
+    if(type==='people'){
+      ge('D_fnPeople').textContent='✓ '+f.name;ge('D_fnPeople').style.display='block';
+      readFile(f,function(text){var p=parseCSV(text);rawPeople=p.data;pHeaders=p.fields;buildPeopleMap();});
+    } else {
+      pendRoom=f;ge('D_fnRoom').textContent='✓ '+f.name;ge('D_fnRoom').style.display='block';
+    }
+  }
+  function buildPeopleMap(){
+    var AUTO={name:['姓名','名字','name'],gender:['性別','gender'],role:['身份','role','職位','type','身分'],
+      grade:['年級','grade'],school:['學校','school'],church:['教會','church'],
+      fellowship:['團契','fellowship','聯契'],
+      region:['地區','region'],group:['小組','分組','group'],note:['分寢備註','備註','註記','note'],assignedCol:['寢室','room','bed','分寢','assigned']};
+    var opts=['（略過）'].concat(pHeaders);
+    ge('D_colMap').innerHTML=Object.entries(FLABELS).map(function(e){
+      var k=e[0],label=e[1];
+      var cand=(k==='assignedCol'||k==='group')?pHeaders.filter(function(x){return !/備註|註記|note/i.test(x);}):pHeaders;
+      var matched=autoMatch(cand,AUTO[k]||[]);
+      var sel=opts.map(function(o){return '<option value="'+esc(o)+'"'+(o===matched?' selected':'')+'>'+esc(o)+'</option>';}).join('');
+      return '<div><label>'+label+'</label><select id="Dcm_'+k+'">'+sel+'</select></div>';
+    }).join('');
+    ge('D_mapArea').style.display='block';
+  }
+  function confirmPeople(){
+    Object.keys(fmap).forEach(function(k){var v=ge('Dcm_'+k)?ge('Dcm_'+k).value:'';fmap[k]=(v&&v!=='（略過）')?v:'';});
+    if(!fmap.name){alert('請對應「姓名」欄位');return;}
+    if(!fmap.gender){alert('請對應「性別」欄位');return;}
+    if(fmap.assignedCol&&(fmap.assignedCol===fmap.note||fmap.assignedCol===fmap.group))fmap.assignedCol='';
+    ge('D_mapArea').style.display='none';
+    if(pendRoom){readFile(pendRoom,function(text){var p=parseCSV(text);rawRooms=p.data;rHeaders=p.fields;buildRoomMap();});}
+    else buildCapUI();
+  }
+  function buildRoomMap(){
+    var AUTO={roomNo:['寢室','room','號碼','no','number','編號'],gender:['性別','gender'],capacity:['容量','capacity','人數','max','上限']};
+    var opts=['（略過）'].concat(rHeaders);
+    ge('D_roomColMap').innerHTML=Object.entries(RFLABELS).map(function(e){
+      var k=e[0],label=e[1];
+      var matched=autoMatch(rHeaders,AUTO[k]||[]);
+      var sel=opts.map(function(o){return '<option value="'+esc(o)+'"'+(o===matched?' selected':'')+'>'+esc(o)+'</option>';}).join('');
+      return '<div><label>'+label+'</label><select id="Drcm_'+k+'">'+sel+'</select></div>';
+    }).join('');
+    ge('D_roomMapArea').style.display='block';
+  }
+  function confirmRoom(){
+    Object.keys(rfmap).forEach(function(k){var v=ge('Drcm_'+k)?ge('Drcm_'+k).value:'';rfmap[k]=(v&&v!=='（略過）')?v:'';});
+    if(!rfmap.roomNo){alert('請對應「寢室號碼」欄位');return;}
+    ge('D_roomMapArea').style.display='none';buildCapUI();
+  }
+  function skipRoom(){pendRoom=null;rawRooms=[];ge('D_roomMapArea').style.display='none';buildCapUI();}
+  function backToColMap(){
+    // 從容量設定頁返回欄位對應頁，讓使用者重新對應
+    ge('D_capArea').style.display='none';
+    // 重新 render 欄位對應（rawPeople 還在記憶體裡）
+    buildPeopleColMap();
+    ge('D_mapArea').style.display='block';
+  }
+  function buildCapUI(){
+    var roles=fmap.role?[...new Set(rawPeople.map(function(r){return r[fmap.role];}).filter(Boolean))]:[];
+    var genders=['男','女'];
+    if(!roles.length){
+      ge('D_capGrid').innerHTML=genders.map(function(g){
+        return '<div class="cap-item"><span class="cap-gender '+(g==='男'?'cap-gm':'cap-gf')+'">'+g+'</span>'+
+          '<span class="cap-label">每間</span>'+
+          '<input type="number" id="Dcap____'+g+'" min="1" max="50" value="'+defCap[g]+'">'+
+          '<span class="cap-unit">人</span></div>';
+      }).join('');
+    } else {
+      ge('D_capGrid').innerHTML=roles.flatMap(function(role){return genders.map(function(g){
+        return '<div class="cap-item"><span class="cap-gender '+(g==='男'?'cap-gm':'cap-gf')+'">'+g+'</span>'+
+          '<span class="cap-label">'+esc(role)+' 每間</span>'+
+          '<input type="number" id="Dcap__'+safeKey(role)+'__'+g+'" min="1" max="50" value="'+defCap[g]+'">'+
+          '<span class="cap-unit">人</span></div>';
+      });}).join('');
+    }
+    ge('D_capArea').style.display='block';
+  }
+  function readCapMap(){
+    var roles=fmap.role?[...new Set(rawPeople.map(function(r){return r[fmap.role];}).filter(Boolean))]:[];
+    capMap={};
+    if(!roles.length){
+      ['男','女'].forEach(function(g){var el=ge('Dcap____'+g);capMap['__'+g]=el?(parseInt(el.value)||defCap[g]):defCap[g];});
+    } else {
+      roles.forEach(function(role){['男','女'].forEach(function(g){
+        var el=ge('Dcap__'+safeKey(role)+'__'+g);capMap[role+'__'+g]=el?(parseInt(el.value)||defCap[g]):defCap[g];
+      });});
+    }
+  }
+  function finish(){
+    readCapMap();roleColorIdx={};initCondState();
+    var existNames={};
+    window.Dpeople=rawPeople.map(function(r,i){
+      var ea=(fmap.assignedCol&&r[fmap.assignedCol])||'';if(ea)existNames[ea]=true;
+      return{id:i,name:r[fmap.name]||'（未填）',gender:r[fmap.gender]||'',
+        role:fmap.role?(r[fmap.role]||''):'',grade:fmap.grade?(r[fmap.grade]||''):'',
+        school:fmap.school?(r[fmap.school]||''):'',church:fmap.church?(r[fmap.church]||''):'',
+        fellowship:fmap.fellowship?(r[fmap.fellowship]||''):'',region:fmap.region?(r[fmap.region]||''):'',
+        group:fmap.group?(r[fmap.group]||''):'',note:fmap.note?(r[fmap.note]||''):'',raw:r,assigned:'',_en:ea};
+    });
+    if(rawRooms.length&&rfmap.roomNo){
+      rawRooms.forEach(function(r){
+        var no=r[rfmap.roomNo]||'',g=r[rfmap.gender]||'';
+        var cap=rfmap.capacity?(parseInt(r[rfmap.capacity])||defCap[g]||6):(defCap[g]||6);
+        if(no)rooms.push({id:nextRid++,name:no,gender:g,capacity:cap});
+      });
+    }
+    var nameToId={};rooms.forEach(function(r){nameToId[r.name]=r.id;});
+    if(Object.keys(existNames).length){
+      Object.keys(existNames).forEach(function(name){
+        if(!name||nameToId[name])return;
+        var pp=window.Dpeople.filter(function(p){return p._en===name;});
+        var g=pp[0]?pp[0].gender:'';var cap=getCap(pp[0]?pp[0].role||'':'',g);
+        var id=nextRid++;rooms.push({id:id,name:name,gender:g,capacity:cap});nameToId[name]=id;
+      });
+      window.Dpeople.forEach(function(p){if(p._en&&nameToId[p._en])p.assigned=String(nameToId[p._en]);});
+      var had=window.Dpeople.filter(function(p){return p.assigned;}).length;
+      if(had){ge('D_infoBox').style.display='block';ge('D_infoBox').innerHTML='<div class="info-box">已讀取既有分寢：<b>'+had+'</b> 人已歸入原寢室。</div>';}
+    }
+    ge('D_upload').style.display='none';ge('D_main').style.display='block';
+    ge('D_fname').textContent=ge('D_fnPeople').textContent.replace('✓ ','');
+    buildFilters();buildDispBar();renderSortList();render();
+  }
+  function buildFilters(){
+    var p=window.Dpeople||[];
+    var uniq=function(f){var s={};p.forEach(function(d){if(d[f])s[d[f]]=1;});return Object.keys(s).sort();};
+    var filters=[
+      {id:'DfRole',label:'身份',vals:uniq('role')},{id:'DfGen',label:'性別',vals:uniq('gender')},
+      {id:'DfGrd',label:'年級',vals:uniq('grade')},{id:'DfSch',label:'學校',vals:uniq('school')},
+      {id:'DfFellow',label:'團契',vals:uniq('fellowship').filter(function(v){return v&&v!=='無'&&v!=='否';})},
+      {id:'DfReg',label:'地區',vals:uniq('region')},{id:'DfGrp',label:'小組',vals:uniq('group')}
+    ].filter(function(f){return f.vals.length>1;});
+    ge('D_filters').innerHTML=filters.length?filters.map(function(f){
+      return '<label>'+f.label+'</label><select id="'+f.id+'" onchange="D.render()"><option value="">全部</option>'+
+        f.vals.map(function(v){return '<option>'+esc(v)+'</option>';}).join('')+'</select>';
+    }).join(''):'<span style="font-size:12px;color:#888">載入後篩選器自動出現</span>';
+  }
+  function getFiltered(){
+    var p=window.Dpeople||[];var gv=function(id){var el=ge(id);return el?el.value:'';};
+    return p.filter(function(d){
+      return(!gv('DfRole')||d.role===gv('DfRole'))&&(!gv('DfGen')||d.gender===gv('DfGen'))&&
+        (!gv('DfGrd')||d.grade===gv('DfGrd'))&&(!gv('DfSch')||d.school===gv('DfSch'))&&
+        (!gv('DfFellow')||d.fellowship===gv('DfFellow'))&&
+        (!gv('DfReg')||d.region===gv('DfReg'))&&(!gv('DfGrp')||d.group===gv('DfGrp'));
+    });
+  }
+  function buildDispBar(){
+    var p=window.Dpeople||[];var bar=ge('D_dispBar');
+    var opts=DISP_OPTS.filter(function(o){
+      if(!fmap[o.fk])return false;
+      return p.some(function(d){return d[o.fk]&&d[o.fk].trim();});
+    });
+    if(!opts.length){bar.style.display='none';return;}
+    bar.innerHTML='<span class="db-label">名片顯示：</span>'+opts.map(function(o){
+      return '<label><input type="checkbox" id="Dds_'+o.key+'" '+(disp[o.key]?'checked':'')+
+        ' onchange="D.setDisp(\''+o.key+'\',this.checked)">'+o.label+'</label>';
+    }).join('');
+  }
+  function setDisp(k,v){disp[k]=v;render();}
+
+  // 排序清單
+  function renderSortList(){
+    var list=ge('D_sortList');if(!list)return;
+    var rank=0;
+    list.innerHTML=condState.map(function(c,i){
+      var avail=hasData(c.fk);
+      var n=(c.enabled&&avail)?++rank:null;
+      // 永遠可拖移；只有「無資料」的條件開關 disabled
+      return '<div class="sort-item '+(avail?'avail':'unavail')+'" data-idx="'+i+'"'+
+        ' draggable="true" ondragstart="D.sortStart(event,'+i+')" ondragend="D.sortEnd(event)" ondragover="D.sortOver(event,this)" ondrop="D.sortDrop(event,'+i+')"'+'>'+
+        '<span class="sort-handle">⠿</span>'+
+        '<span class="sort-num '+(n?'':'off')+'">'+(n||'—')+'</span>'+
+        '<span class="sort-label">'+c.label+'</span>'+
+        '<div class="sort-mode">'+
+          '<button class="'+(c.mode==='group'?'act-g':'')+'" onclick="D.setMode('+i+',\'group\')">同寢</button>'+
+          '<button class="'+(c.mode==='spread'?'act-s':'')+'" onclick="D.setMode('+i+',\'spread\')">打散</button>'+
+        '</div>'+
+        '<button class="sort-toggle '+(c.enabled&&avail?'ton':'toff')+'" '+(!avail?'disabled title="CSV 無此欄位資料"':'')+
+          ' onclick="D.toggleCond('+i+')" title="'+(avail?(c.enabled?'停用':'啟用'):'CSV 無此欄位資料')+'"></button>'+
+      '</div>';
+    }).join('');
+    updateHint();
+  }
+  function setMode(idx,mode){condState[idx].mode=mode;renderSortList();}
+  function toggleCond(idx){if(!hasData(condState[idx].fk))return;condState[idx].enabled=!condState[idx].enabled;renderSortList();}
+  function sortStart(e,idx){
+    sortDragIdx=idx;e.dataTransfer.effectAllowed='move';
+    setTimeout(function(){
+      var el=document.querySelector('#D_sortList [data-idx="'+idx+'"]');
+      if(el)el.classList.add('dragging-s');
+    },0);
+  }
+  function sortEnd(){
+    sortDragIdx=null;
+    document.querySelectorAll('.dragging-s,.dragover-s').forEach(function(el){el.classList.remove('dragging-s','dragover-s');});
+  }
+  function sortOver(e,el){
+    e.preventDefault();
+    document.querySelectorAll('.dragover-s').forEach(function(x){x.classList.remove('dragover-s');});
+    el.classList.add('dragover-s');
+  }
+  function sortDrop(e,toIdx){
+    e.preventDefault();
+    document.querySelectorAll('.dragging-s,.dragover-s').forEach(function(el){el.classList.remove('dragging-s','dragover-s');});
+    if(sortDragIdx===null||sortDragIdx===toIdx)return;
+    var moved=condState.splice(sortDragIdx,1)[0];
+    condState.splice(toIdx,0,moved);
+    sortDragIdx=null;renderSortList();
+  }
+  function getActive(){return condState.filter(function(c){return c.enabled&&hasData(c.fk);});}
+  function updateHint(){
+    var active=getActive(),hint=ge('D_hint');if(!hint)return;
+    if(!active.length){hint.textContent='未啟用任何條件時，執行純隨機分寢。';return;}
+    hint.textContent='依序套用：'+active.map(function(c,i){return (i+1)+'.'+c.label+(c.mode==='group'?'同寢':'打散');}).join(' → ');
+  }
+  function toggleStrat(){
+    var b=ge('D_stratBody'),ic=ge('D_stratIcon');
+    var c=b.classList.toggle('collapsed');ic.classList.toggle('open',!c);
+  }
+
+  // 分配演算法
+  function ensureRooms(pool,gender){
+    // 按身份分群，各自計算需要幾間（ceil，不超過容量）
+    var byRole={};pool.forEach(function(p){var r=p.role||'__';byRole[r]=(byRole[r]||0)+1;});
+    var needed=0;
+    Object.entries(byRole).forEach(function(e){
+      var role=e[0]==='__'?'':e[0],count=e[1],cap=getCap(role,gender);
+      needed+=Math.ceil(count/cap);
+    });
+    var existing=rooms.filter(function(r){return r.gender===gender;}).length;
+    var toAdd=Math.max(0,needed-existing);
+    for(var i=0;i<toAdd;i++){
+      var num=String(rooms.filter(function(r){return r.gender===gender;}).length+1).padStart(2,'0');
+      rooms.push({id:nextRid++,name:gender+num,gender:gender,capacity:getCap('',gender)});
+    }
+  }
+  // ── 核心分配：硬性不超過容量，條件只影響排列順序 ──────────────────
+  // 先按 active 條件排列人員順序，再一間一間填滿（不超容量）
+  // 把人按條件排列：集中→同key的人相鄰，打散→不同key的人交錯
+  // 最後 doAssign 按順序一間一間填，硬性不超容量
+  // ══ 認識關係優先分配演算法 ══════════════════════════════════════
+  // 核心原則：每間寢室至少有 2 人互相認識（同教會/同團契/同學校）
+  // 邏輯：
+  //   1. 建立「認識群組」（同一個教會/團契/學校的人）
+  //   2. 依優先順序（排序清單的順序）處理每個群組
+  //   3. 每個群組的人優先放進同一間，填滿後才換下一間
+  //   4. 沒有「認識人」的孤立者，最後補進有空位的間
+
+  var BAD_FELLOW_VALS=['','無','否','no','n/a','none','不是'];
+  function cleanFellow(v){
+    if(!v)return'';
+    var t=v.trim().toLowerCase();
+    for(var i=0;i<BAD_FELLOW_VALS.length;i++){if(t===BAD_FELLOW_VALS[i])return'';}
+    return v.trim();
+  }
+
+  // 取得一個人的「認識 key」：每個有效欄位都是一個 key
+  // priority 決定哪個欄位的 key 優先
+  function getAcquaintKeys(p, priorityFks){
+    var keys=[];
+    priorityFks.forEach(function(fk){
+      var v=(fk==='fellowship')?cleanFellow(p[fk]):(p[fk]||'').trim();
+      if(v) keys.push(fk+'::'+v);
+    });
+    return keys;
+  }
+
+  // 建立認識群組：同一個 key 的人是一組
+  // 回傳 [{key, fk, label, members:[]}] 依 members 數量排序（大→小）
+  function buildAcquaintGroups(pool, priorityFks){
+    var map={};
+    pool.forEach(function(p){
+      var keys=getAcquaintKeys(p, priorityFks);
+      keys.forEach(function(k){
+        if(!map[k])map[k]=[];
+        // 避免同一個人被同一個 key 重複加入
+        if(map[k].indexOf(p)===-1) map[k].push(p);
+      });
+    });
+    // 只保留 ≥2 人的群組（1人不算「認識」）
+    var groups=[];
+    Object.keys(map).forEach(function(k){
+      if(map[k].length>=2){
+        var parts=k.split('::');
+        groups.push({key:k, fk:parts[0], label:parts[1], members:map[k].slice()});
+      }
+    });
+    // 依 priorityFks 的順序再排（同優先度則大群優先）
+    groups.sort(function(a,b){
+      var ai=priorityFks.indexOf(a.fk), bi=priorityFks.indexOf(b.fk);
+      if(ai!==bi)return ai-bi;
+      return b.members.length-a.members.length;
+    });
+    return groups;
+  }
+
+  function doAssign(pool, rs, active){
+    if(!pool.length||!rs.length)return;
+
+    var activeFks=active.map(function(c){return c.fk;});
+    if(!activeFks.length){
+      fillEven(shuffle(pool),rs);
+      return;
+    }
+
+    // 追蹤每間使用量
+    var roomUsed={};
+    rs.forEach(function(r){roomUsed[String(r.id)]=(window.Dpeople||[]).filter(function(q){return q.assigned===String(r.id);}).length;});
+    var assigned={}; // personId → roomId
+
+    function roomSpace(r){ return r.capacity - roomUsed[String(r.id)]; }
+
+    function assignPerson(p, r){
+      if(assigned[p.id]!==undefined) return false;
+      if(roomSpace(r)<=0) return false;
+      p.assigned=String(r.id);
+      assigned[p.id]=String(r.id);
+      roomUsed[String(r.id)]++;
+      return true;
+    }
+
+    // 目前正在填的寢室 index
+    var curRoomIdx=0;
+    function curRoom(){ return rs[curRoomIdx]; }
+    function advanceRoom(){
+      // 換到下一間（跳過已滿的）
+      curRoomIdx++;
+      while(curRoomIdx<rs.length && roomSpace(rs[curRoomIdx])<=0) curRoomIdx++;
+    }
+
+    // 建立認識群組，依優先欄位排序
+    var groups=buildAcquaintGroups(pool, activeFks);
+
+    // 處理每個認識群組：把同群的人填進當前間，填滿換下一間
+    groups.forEach(function(grp){
+      var avail=grp.members.filter(function(p){return assigned[p.id]===undefined;});
+      if(avail.length<2) return; // 剩下不足2人，跳過這個群組
+
+      shuffle(avail).forEach(function(p){
+        // 找到有空間的間
+        while(curRoomIdx<rs.length && roomSpace(curRoom())<=0) advanceRoom();
+        if(curRoomIdx>=rs.length) return;
+        assignPerson(p, curRoom());
+        // 如果填滿了，下一個人用下一間（讓群組優先連續住）
+        // 但不強制換間——如果還有空間繼續填同一間
+      });
+      // 一個群組結束後，如果當前間還有空間，讓下一個群組可以補進來
+      // （不強制換間，讓孤立者後面補）
+    });
+
+    // 孤立者：補進有人但還有空位的間（確保不孤單）
+    var loners=shuffle(pool.filter(function(p){return assigned[p.id]===undefined;}));
+    loners.forEach(function(p){
+      // 找人數最多但還有空位的間（讓孤立者有伴）
+      var best=null, bestUsed=-1, bestScore=0;
+      var myKeys=getAcquaintKeys(p, activeFks);
+      rs.forEach(function(r){
+        var used=roomUsed[String(r.id)];
+        if(roomSpace(r)<=0)return;
+        // 房裡有沒有認識的人（同教會／同學校／同小組…）
+        var sc=0;
+        if(myKeys.length){
+          (window.Dpeople||[]).forEach(function(q){
+            if(q.assigned!==String(r.id))return;
+            var qk=getAcquaintKeys(q, activeFks);
+            for(var a=0;a<myKeys.length;a++){if(qk.indexOf(myKeys[a])>=0){sc+=1;break;}}
+          });
+        }
+        if(sc>bestScore||(sc===bestScore&&used>0&&used>bestUsed&&!(bestScore>0))){
+          bestScore=sc; bestUsed=used; best=r;
+        }
+      });
+      if(!best){
+        // 找任何有空位的
+        for(var i=0;i<rs.length;i++){
+          if(roomSpace(rs[i])>0){best=rs[i];break;}
+        }
+      }
+      if(best) assignPerson(p, best);
+    });
+  }
+
+  // 純均分（無條件）
+  function fillEven(ordered, rs){
+    var n=rs.length,cur=rs.map(function(r){return (window.Dpeople||[]).filter(function(q){return q.assigned===String(r.id);}).length;});
+    ordered.forEach(function(p){
+      var bi=-1;
+      for(var i=0;i<n;i++){
+        if(cur[i]>=rs[i].capacity)continue;
+        if(bi<0||cur[i]<cur[bi])bi=i;
+      }
+      if(bi>=0){p.assigned=String(rs[bi].id);cur[bi]++;}
+    });
+  }
+
+  // ══ 備註：只認「同寢」要求，健康／行政／其他一律忽略 ══════════════
+  var D_NONE=/^(無|无|沒有|没有|否|none|n\/a|na|-|—|\.)$/i;
+  var D_INTENT=/同寢|同房|同室|同間|同一間|同一寢|住一起|住在一起|一起住|排在一起|安排在一起/;
+  var D_NEG=/(不希望|不要|不想|不能|不可以?|避免|勿|別)[^，,。;；]{0,8}(跟|和|與)|不(要|可以|能)?同(寢|房|室|一間)/;
+  function dSplit(note){
+    var t=String(note||'').trim();
+    if(!t||D_NONE.test(t))return [];
+    return t.split(/[,，。；;\n]+/).map(function(x){return x.trim();}).filter(function(c){return c;});
+  }
+  function dPosClauses(note){
+    return dSplit(note).filter(function(c){return D_INTENT.test(c)&&!D_NEG.test(c)&&!/隨機/.test(c);});
+  }
+  function dAvoidClauses(note){
+    return dSplit(note).filter(function(c){return D_INTENT.test(c)&&D_NEG.test(c);});
+  }
+  function dHasNote(p){return dPosClauses(p.note).length>0||dAvoidClauses(p.note).length>0;}
+  function dIsBlank(v){v=String(v==null?'':v).trim();return !v||v==='無'||v==='否';}
+
+  // 解析所有備註：回傳 {clusters:[[people]], avoid:[[a,b]], ambig:[]}
+  function parseNotes(people){
+    var byName={};
+    people.forEach(function(d){if(d.name){(byName[d.name]=byName[d.name]||[]).push(d);}});
+    var names=Object.keys(byName).filter(function(n){return n.length>=2;});
+    var parent={},byId={},linked={},ambig=[],avoid=[];
+    people.forEach(function(d){parent[d.id]=d.id;byId[d.id]=d;});
+    function find(x){while(parent[x]!==x){parent[x]=parent[parent[x]];x=parent[x];}return x;}
+    function union(a,b){a=find(a);b=find(b);if(a!==b)parent[a]=b;}
+    people.forEach(function(d){
+      dPosClauses(d.note).forEach(function(cl){
+        var hits=[],named=false;
+        names.forEach(function(n){
+          if(cl.indexOf(n)>=0){
+            var c=byName[n].filter(function(o){return o!==d;});
+            if(byName[n].length>1&&c.length!==0){if(ambig.indexOf(n)<0)ambig.push(n);return;}
+            if(c.length){named=true;c.forEach(function(o){hits.push(o);});}
+          }
+        });
+        if(!named){   // 沒有點名 → 看是不是「某某教會／學校／團契／小組的人」
+          ['church','school','fellowship','group'].forEach(function(fk){
+            var seen={};
+            people.forEach(function(o){
+              var v=String(o[fk]||'').trim();
+              if(dIsBlank(v)||seen[v])return;
+              seen[v]=true;
+              var core=v.replace(/中華基督教|基督教|長老教會|長老會|浸信會|聖教會|教會|福音堂|禮拜堂|堂|會|教|高級中學|高中|中學|學校/g,'');
+              if((v.length>=2&&cl.indexOf(v)>=0)||(core.length>=2&&cl.indexOf(core)>=0)){
+                people.forEach(function(o2){if(String(o2[fk]||'').trim()===v&&o2!==d)hits.push(o2);});
+              }
+            });
+          });
+        }
+        if(!hits.length)return;
+        var third=/(要|需要|必須|須|得)\s*(跟|和|與)/.test(cl)&&names.some(function(n){return cl.indexOf(n+'要')>=0||cl.indexOf(n+'需要')>=0;});
+        var includeSelf=!third||cl.indexOf(d.name)>=0||hits.length<2;
+        var first=d;
+        if(includeSelf)linked[d.id]=true;else first=hits[0];
+        hits.forEach(function(o){union(first.id,o.id);linked[o.id]=true;});
+      });
+      dAvoidClauses(d.note).forEach(function(cl){
+        names.forEach(function(n){
+          if(cl.indexOf(n)>=0&&byName[n].length===1&&byName[n][0]!==d)avoid.push([d,byName[n][0]]);
+        });
+      });
+    });
+    var cl={};
+    Object.keys(linked).forEach(function(k){var id=parseInt(k,10);if(byId[id]){var r=find(id);(cl[r]=cl[r]||[]).push(byId[id]);}});
+    return {clusters:Object.keys(cl).map(function(k){return cl[k];}).filter(function(c){return c.length>=2;}),avoid:avoid,ambig:ambig};
+  }
+
+  // 把「要同寢」的人先放進同一間：寢室分男女，所以依性別拆開；超過容量就切塊（每塊至少 2 人，不讓人落單）
+  function preplaceBundles(pool, gRooms, notes, info){
+    var poolIds={};pool.forEach(function(p){poolIds[p.id]=true;});
+    var used={};gRooms.forEach(function(r){used[String(r.id)]=(window.Dpeople||[]).filter(function(q){return q.assigned===String(r.id);}).length;});
+    var cap=function(r){return r.capacity-used[String(r.id)];};
+    notes.clusters.forEach(function(c){
+      var mem=c.filter(function(p){return p.gender===gRooms[0].gender;});
+      if(mem.length<2)return;
+      // 已有人在某間 → 沒分到的併進去（有空位才行）
+      var fixed=mem.filter(function(p){return p.assigned&&gRooms.some(function(r){return String(r.id)===p.assigned;});});
+      var todo=mem.filter(function(p){return !p.assigned&&poolIds[p.id];});
+      if(!todo.length)return;
+      var pieces=[];
+      if(fixed.length){
+        var rid=fixed[0].assigned,room=gRooms.filter(function(r){return String(r.id)===rid;})[0];
+        var take=todo.splice(0,Math.max(0,cap(room)));
+        take.forEach(function(p){p.assigned=rid;used[rid]++;});
+        if(take.length)info.people+=take.length;
+      }
+      if(todo.length<2){return;}
+      var maxCap=0;gRooms.forEach(function(r){if(r.capacity>maxCap)maxCap=r.capacity;});
+      var k=Math.max(1,Math.ceil(todo.length/maxCap));
+      k=Math.min(k,Math.floor(todo.length/2));
+      var base=Math.floor(todo.length/k),extra=todo.length%k,pos=0;
+      for(var i=0;i<k;i++){var sz=base+(i<extra?1:0);pieces.push(todo.slice(pos,pos+sz));pos+=sz;}
+      pieces.sort(function(a,b){return b.length-a.length;});
+      var anyPlaced=false;
+      pieces.forEach(function(pc){
+        var best=null,bs=1e9;
+        gRooms.forEach(function(r){
+          var sp=cap(r);
+          if(sp>=pc.length&&sp-pc.length<bs){bs=sp-pc.length;best=r;}   // 最剛好的空位，減少零碎
+        });
+        if(!best){info.fail.push(pc.map(function(p){return p.name;}).join('、'));return;}
+        pc.forEach(function(p){p.assigned=String(best.id);});
+        used[String(best.id)]+=pc.length;
+        info.people+=pc.length;anyPlaced=true;
+      });
+      if(anyPlaced)info.bundles++;
+    });
+  }
+  // 「不要同寢」：同性別、不同寢室的人對調
+  function resolveAvoidD(pairs, locked, info){
+    var partners={};
+    pairs.forEach(function(pr){
+      (partners[pr[0].id]=partners[pr[0].id]||[]).push(pr[1].id);
+      (partners[pr[1].id]=partners[pr[1].id]||[]).push(pr[0].id);
+    });
+    var all=window.Dpeople||[],byId={};all.forEach(function(p){byId[p.id]=p;});
+    function conflictIn(person,rid){return (partners[person.id]||[]).some(function(pid){return byId[pid]&&byId[pid].assigned===rid;});}
+    pairs.forEach(function(pr){
+      var A=pr[0],B=pr[1];
+      if(!A.assigned||!B.assigned)return;
+      if(A.assigned!==B.assigned){info.avoidOk++;return;}
+      var done=false;
+      [A,B].filter(function(x){return !locked[x.id];}).forEach(function(m){
+        if(done)return;
+        var best=null,bs=-1;
+        all.forEach(function(c){
+          if(c===m||!c.assigned||c.assigned===m.assigned||locked[c.id])return;
+          if(c.gender!==m.gender||(c.role||'')!==(m.role||''))return;
+          if(conflictIn(m,c.assigned)||conflictIn(c,m.assigned))return;
+          var sc=0;
+          if(m.church&&m.church===c.church)sc+=2;
+          if(m.school&&m.school===c.school)sc+=2;
+          if(m.group&&m.group===c.group)sc+=1;
+          if(sc>bs){bs=sc;best=c;}
+        });
+        if(best){var t=m.assigned;m.assigned=best.assigned;best.assigned=t;done=true;}
+      });
+      if(done)info.avoidOk++;else info.avoidFail.push(A.name+'／'+B.name);
+    });
+  }
+
+  function run(){
+    var active=getActive();
+    var everyone=window.Dpeople||[];
+    var notes=parseNotes(everyone.filter(function(p){return dHasNote(p);}).length?everyone:[]);
+    var info={bundles:0,people:0,fail:[],avoidOk:0,avoidFail:[]};
+    var locked={};
+    ['男','女'].forEach(function(gender){
+      var pool=everyone.filter(function(p){return p.gender===gender&&!p.assigned;});
+      if(!pool.length)return;
+      ensureRooms(pool,gender);
+      var gRooms=rooms.filter(function(r){return r.gender===gender;});
+      if(!gRooms.length)return;
+      if(notes.clusters.length){
+        preplaceBundles(pool,gRooms,notes,info);
+        notes.clusters.forEach(function(c){c.forEach(function(p){if(p.assigned)locked[p.id]=true;});});
+      }
+      var rest=pool.filter(function(p){return !p.assigned;});
+      if(rest.length)doAssign(rest,gRooms,active);
+      // 防呆：還有人沒分到（被備註包塊佔掉零碎空位）→ 另開寢室，仍不超過容量
+      var left=pool.filter(function(p){return !p.assigned;});
+      if(left.length){
+        var c=getCap('',gender),need=Math.ceil(left.length/c);
+        for(var i=0;i<need;i++){
+          var num=String(rooms.filter(function(r){return r.gender===gender;}).length+1).padStart(2,'0');
+          rooms.push({id:nextRid++,name:gender+num,gender:gender,capacity:c});
+        }
+        var nr=rooms.filter(function(r){return r.gender===gender;});
+        fillEven(left,nr.slice(nr.length-need));
+      }
+    });
+    if(notes.avoid.length)resolveAvoidD(notes.avoid,locked,info);
+    render();
+    var hint=ge('D_hint');
+    if(hint&&(notes.clusters.length||notes.avoid.length)){
+      var parts=[];
+      if(info.bundles)parts.push(info.bundles+' 組「要同寢」共 '+info.people+' 人已排在同一間');
+      if(notes.avoid.length)parts.push('「不同寢」'+notes.avoid.length+' 組：已分開 '+info.avoidOk+(info.avoidFail.length?'，<b>無法分開：'+esc(info.avoidFail.join('、'))+'</b>':''));
+      if(info.fail.length)parts.push('<b>放不下（寢室空位不夠）：</b>'+esc(info.fail.join('；')));
+      if(notes.ambig.length)parts.push('同名無法判斷：'+esc(notes.ambig.join('、')));
+      hint.innerHTML='<span style="color:#7a5a00">📌 已讀取備註中的同寢要求（健康、行政等其他備註一律忽略）：'+parts.join('，')+'。</span>';
+    }
+  }
+
+  // chip & render
+  function chipHTML(p){
+    var meta=[];
+    if(disp.showRole&&p.role)meta.push('<span style="font-size:9px;padding:0 4px;border-radius:4px;background:'+roleColor(p.role)+'22;color:'+roleColor(p.role)+';font-weight:600">'+esc(p.role)+'</span>');
+    var sub=[];
+    if(disp.showGrade&&p.grade)sub.push(p.grade);
+    if(disp.showSchool&&p.school)sub.push(p.school.length>7?p.school.slice(0,7)+'…':p.school);
+    if(disp.showChurch&&p.church)sub.push(p.church.length>6?p.church.slice(0,6)+'…':p.church);
+    if(disp.showFellow&&p.fellowship&&p.fellowship!=='無'&&p.fellowship!=='否')sub.push(p.fellowship.length>8?p.fellowship.slice(0,8)+'…':p.fellowship);
+    if(disp.showRegion&&p.region)sub.push(p.region);
+    if(disp.showGroup&&p.group)sub.push(p.group);
+    var nm=dHasNote(p)?'<span class="note-pill">📌</span>':'';
+    return '<div class="chip" data-id="'+p.id+'" data-g="'+esc(p.gender)+'"'+
+      ' draggable="true"'+
+      ' ondragstart="D.dragStart(event,'+p.id+')"'+
+      ' ondragend="D.dragEnd(event)"'+
+      ' title="'+esc(p.name)+' | '+esc(p.role)+' | '+esc(p.gender)+(nm?' | 備註：'+esc(p.note):'')+'">'+
+      '<span class="cn">'+esc(p.name)+meta.join('')+nm+'</span>'+
+      (sub.length?'<span class="cm">'+sub.map(esc).join('・')+'</span>':'')+
+      '</div>';
+  }
+  // 產生寢室組成描述（60% threshold）
+  function roomDesc(members,fmap){
+    if(!members.length)return '';
+    var n=members.length;
+    // 只統計教會、學校、地區三個欄位
+    var KEYS=['church','school','region'];
+    var THRESHOLD=0.6;
+    var parts=[];
+    KEYS.forEach(function(fk){
+      if(!fmap[fk])return;
+      var vals=members.map(function(p){return p[fk]||'';}).filter(Boolean);
+      if(!vals.length)return;
+      var counts={};
+      vals.forEach(function(v){counts[v]=(counts[v]||0)+1;});
+      var dominant=Object.entries(counts)
+        .filter(function(e){return e[1]/n>=THRESHOLD;})
+        .sort(function(a,b){return b[1]-a[1];});
+      if(dominant.length)parts.push(dominant[0][0]);
+    });
+    return parts.length?parts.join(' + '):'混合組';
+  }
+  function render(){
+    var people=window.Dpeople||[],filtered=getFiltered(),fids=new Set(filtered.map(function(p){return p.id;}));
+    var bp=filtered.filter(function(p){return p.gender==='男'&&!p.assigned;});
+    var gp=filtered.filter(function(p){return p.gender==='女'&&!p.assigned;});
+    ge('D_poolBoy').innerHTML=bp.length?bp.map(chipHTML).join(''):'<span style="font-size:11px;color:#93b8e0;padding:6px">全部已分寢</span>';
+    ge('D_poolGirl').innerHTML=gp.length?gp.map(chipHTML).join(''):'<span style="font-size:11px;color:#e4a8c0;padding:6px">全部已分寢</span>';
+    ge('D_bPoolCnt').textContent=bp.length;ge('D_gPoolCnt').textContent=gp.length;
+    var total=filtered.length,assigned=filtered.filter(function(p){return p.assigned;}).length;
+    var boys=filtered.filter(function(p){return p.gender==='男';}).length;
+    var girls=filtered.filter(function(p){return p.gender==='女';}).length;
+    var sh='<div class="stat">共 <b>'+total+'</b> 人</div>'+
+      '<div class="stat">已分寢 <b>'+assigned+'</b>　未分寢 <b>'+(total-assigned)+'</b></div>'+
+      '<div class="stat boy">男生 <b>'+boys+'</b></div><div class="stat girl">女生 <b>'+girls+'</b></div>';
+    var roles=[...new Set(people.map(function(p){return p.role;}).filter(Boolean))];
+    roles.forEach(function(role){var n=filtered.filter(function(p){return p.role===role;}).length;if(n)sh+='<div class="stat"><span style="color:'+roleColor(role)+';font-weight:600">'+esc(role)+'</span> <b>'+n+'</b></div>';});
+    ge('D_stats').innerHTML=sh;
+    var bRooms=rooms.filter(function(r){return r.gender==='男';}),gRooms=rooms.filter(function(r){return r.gender==='女';});
+    ge('D_boyCnt').textContent=bRooms.length+' 間 / '+bRooms.reduce(function(s,r){return s+people.filter(function(p){return p.assigned===String(r.id);}).length;},0)+' 人';
+    ge('D_girlCnt').textContent=gRooms.length+' 間 / '+gRooms.reduce(function(s,r){return s+people.filter(function(p){return p.assigned===String(r.id);}).length;},0)+' 人';
+
+    function renderRooms(rs,gridId,gender){
+      ge(gridId).innerHTML=rs.map(function(r){
+        var members=people.filter(function(p){return p.assigned===String(r.id)&&fids.has(p.id);});
+        var over=members.length>r.capacity,full=members.length>=r.capacity;
+        var cls=over?'over':full?'full':'';
+        var dCls=gender==='男'?'dob':'dog';
+        var desc=roomDesc(members,fmap);
+        return '<div class="room-card '+(gender==='男'?'bcard':'gcard')+'">'+
+          '<div class="room-head '+(gender==='男'?'boy':'girl')+'">'+
+          '<input class="room-name-input" value="'+esc(r.name)+'" onblur="D.renameRoom('+r.id+',this.value)" onfocus="this.select()">'+
+          '<span class="room-cap-badge '+cls+'">'+members.length+'/'+r.capacity+'</span>'+
+          '<button class="del-btn" onclick="D.removeRoom('+r.id+')">刪</button></div>'+
+          (members.length?'<div class="room-desc">'+esc(desc)+'</div>':'')+
+          '<div class="room-body" data-rid="'+r.id+'"'+
+          ' ondragover="D.dragOver(event,this,\''+dCls+'\')"'+
+          ' ondrop="D.drop2(event,'+r.id+')">'+
+          (members.length?members.map(chipHTML).join(''):'<span style="font-size:11px;color:#bbb;padding:4px">拖曳至此</span>')+
+          '</div></div>';
+      }).join('');
+    }
+    renderRooms(bRooms,'D_boyGrid','男');renderRooms(gRooms,'D_girlGrid','女');
+    var rc=document.querySelector?document.querySelector('.rooms-cols'):null;
+    if(rc)rc.style.display=dView==='drag'?'':'none';
+    ge('D_statsWrap').style.display=dView==='stats'?'block':'none';
+    if(dView==='stats')renderStatsD();
+    var un=people.filter(function(p){return !p.assigned;}).length;
+    var note=ge('D_dlNote');
+    note.textContent=un>0?'尚有 '+un+' 人未分寢':'全部已分寢 ✓';
+    note.className='dl-note'+(un>0?' warn':'');
+  }
+  // ══ 組成統計表 ══
+  var dView='drag';
+  var DSTAT=[{k:'church',l:'教會'},{k:'school',l:'學校'},{k:'fellowship',l:'團契'},{k:'group',l:'小組'},{k:'region',l:'地區'},{k:'grade',l:'年級'},{k:'role',l:'身份'}];
+  var dStatSel=null,dStatName=true;
+  function dAutoDims(){
+    var a=getActive().map(function(c){return c.fk;}).filter(function(fk){return DSTAT.some(function(d){return d.k===fk&&fk!=='role';});});
+    return a.length?a:['church','school'].filter(function(fk){return hasData(fk);});
+  }
+  function dCurDims(){return (dStatSel||dAutoDims()).filter(function(fk){return !!fmap[fk];});}
+  function setViewD(v){
+    dView=v;
+    ge('D_vtabDrag').className='vtab'+(v==='drag'?' on':'');
+    ge('D_vtabStats').className='vtab'+(v==='stats'?' on':'');
+    render();
+  }
+  function setStatDimD(k,v){
+    var c=dCurDims().slice(),i=c.indexOf(k);
+    if(v&&i<0)c.push(k);if(!v&&i>=0)c.splice(i,1);
+    dStatSel=c;render();
+  }
+  function setStatNameD(v){dStatName=v;render();}
+  function dStatRows(){
+    var people=window.Dpeople||[],dims=dCurDims();
+    var rowsOf=function(gender){
+      var list=rooms.filter(function(r){return r.gender===gender;}).map(function(r){return {id:String(r.id),name:r.name,cap:r.capacity};});
+      var un=people.filter(function(p){return p.gender===gender&&!p.assigned;});
+      var out=list.map(function(r){
+        var mem=people.filter(function(p){return p.assigned===r.id;});
+        return dMakeRow(r.name,mem,dims,r.cap,gender,false);
+      });
+      if(un.length)out.push(dMakeRow('未分寢',un,dims,'',gender,true));
+      return out;
+    };
+    return rowsOf('男').concat(rowsOf('女'));
+  }
+  function dMakeRow(name,mem,dims,cap,gender,un){
+    var comps=dims.map(function(fk){
+      var map={},order=[];
+      mem.forEach(function(p){
+        var v=String(p[fk]||'').trim();
+        if(!v||(fk==='fellowship'&&dIsBlank(v))||(fk==='church'&&dIsBlank(v)))v=fk==='church'?'無教會':fk==='fellowship'?'無團契':'未填';
+        if(!map[v]){map[v]=0;order.push(v);}map[v]++;
+      });
+      order.sort(function(a,b){return map[b]-map[a]||(a<b?-1:1);});
+      var cls=gender==='男'?'gb':'gg';
+      return {text:order.map(function(k){return k+'（'+map[k]+'）';}).join('、'),
+              html:order.map(function(k){return esc(k)+'（<span class="'+cls+'">'+map[k]+'</span>）';}).join('、')};
+    });
+    return {name:name,gender:gender,un:un,n:mem.length,cap:cap,names:mem.map(function(p){return p.name;}).join('、'),
+      comps:comps.map(function(c){return c.text;}),compsHtml:comps.map(function(c){return c.html;})};
+  }
+  function renderStatsD(){
+    var dims=dCurDims(),rows=dStatRows();
+    ge('D_statDims').innerHTML=DSTAT.filter(function(d){return !!fmap[d.k];}).map(function(d){
+      return '<label style="margin-right:8px"><input type="checkbox" '+(dims.indexOf(d.k)>=0?'checked ':'')+'onchange="D.setStatDim(\''+d.k+'\',this.checked)">'+d.l+'</label>';
+    }).join('')+'<span style="color:#bbb;margin:0 6px">|</span><label><input type="checkbox" '+(dStatName?'checked ':'')+'onchange="D.setStatName(this.checked)">人員姓名</label>';
+    var lab=function(k){return DSTAT.filter(function(d){return d.k===k;})[0].l;};
+    var html='<tr><th>寢室</th><th>性別</th><th>人數／容量</th>'+(dStatName?'<th>人員姓名</th>':'')+dims.map(function(k){return '<th>組成（'+lab(k)+'）</th>';}).join('')+'</tr>';
+    var tot=0;
+    rows.forEach(function(r){
+      tot+=r.n;
+      var over=!r.un&&r.cap&&r.n>r.cap;
+      html+='<tr'+(r.un?' class="unas"':'')+'><td>'+esc(r.name)+'</td><td class="num"><span class="'+(r.gender==='男'?'gb':'gg')+'">'+r.gender+'</span></td>'+
+        '<td class="num"'+(over?' style="color:#c0392b;font-weight:700"':'')+'>'+r.n+(r.un?'':'／'+r.cap)+'</td>'+
+        (dStatName?'<td>'+esc(r.names||'—')+'</td>':'')+
+        r.compsHtml.map(function(c){return '<td>'+(c||'—')+'</td>';}).join('')+'</tr>';
+    });
+    html+='<tr class="tot"><td>合計</td><td></td><td class="num">'+tot+'</td>'+(dStatName?'<td></td>':'')+dims.map(function(){return '<td></td>';}).join('')+'</tr>';
+    ge('D_statTable').innerHTML=html;
+  }
+  function dlStatsD(){
+    var dims=dCurDims(),rows=dStatRows();
+    var lab=function(k){return DSTAT.filter(function(d){return d.k===k;})[0].l;};
+    var head=['寢室','性別','人數','容量'].concat(dStatName?['人員姓名']:[]).concat(dims.map(function(k){return '組成（'+lab(k)+'）';}));
+    var out=rows.map(function(r){return [r.name,r.gender,r.n,r.cap].concat(dStatName?[r.names]:[]).concat(r.comps);});
+    triggerDl(makeCSV(out,head),'分寢統計_'+nowTs()+'.csv');
+  }
+  function dragStart(e,id){dragId=id;e.target.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+  function dragEnd(e){e.target.classList.remove('dragging');document.querySelectorAll('.drag-over,.dob,.dog').forEach(function(el){el.classList.remove('drag-over','dob','dog');});}
+  function dragOver(e,el,cls){e.preventDefault();if(cls)el.classList.add(cls);else el.classList.add('drag-over');}
+  function drop2(e,rid){
+    e.preventDefault();document.querySelectorAll('.drag-over,.dob,.dog').forEach(function(el){el.classList.remove('drag-over','dob','dog');});
+    if(dragId===null)return;
+    var p=(window.Dpeople||[]).find(function(x){return x.id===dragId;});
+    if(p)p.assigned=rid==='__pool__'?'':String(rid);dragId=null;render();
+  }
+  function addRoom(gender){
+    var num=String(rooms.filter(function(r){return r.gender===gender;}).length+1).padStart(2,'0');
+    rooms.push({id:nextRid++,name:gender+num,gender:gender,capacity:getCap('',gender)});render();
+  }
+  function removeRoom(id){
+    (window.Dpeople||[]).forEach(function(p){if(p.assigned===String(id))p.assigned='';});
+    rooms=rooms.filter(function(r){return r.id!==id;});render();
+  }
+  function renameRoom(id,name){var r=rooms.find(function(r){return r.id===id;});if(r&&name.trim())r.name=name.trim();}
+  function getRoomName(id){return id?((rooms.find(function(r){return String(r.id)===String(id);})||{name:''}).name):'';}
+  function dl(mode){
+    var people=window.Dpeople||[];
+    var ah=fmap.assignedCol||'寢室',bh=fmap.assignedCol?pHeaders:pHeaders.concat(['寢室']);
+    var mkRows=function(list){return list.map(function(p){return bh.map(function(h){
+      if(h===ah||(!fmap.assignedCol&&h==='寢室'))return getRoomName(p.assigned);
+      if(h===fmap.name)return p.name;return p.raw[h]||'';
+    });});};
+    if(mode==='all')triggerDl(makeCSV(mkRows(people),bh),'分寢結果_'+nowTs()+'.csv');
+    else if(mode==='boy')triggerDl(makeCSV(mkRows(people.filter(function(p){return p.gender==='男';})),bh),'分寢結果_男生_'+nowTs()+'.csv');
+    else triggerDl(makeCSV(mkRows(people.filter(function(p){return p.gender==='女';})),bh),'分寢結果_女生_'+nowTs()+'.csv');
+  }
+  function reset(){
+    rawPeople=[];pHeaders=[];rawRooms=[];rHeaders=[];rooms=[];nextRid=1;dragId=null;pendRoom=null;
+    Object.keys(fmap).forEach(function(k){fmap[k]='';});Object.keys(rfmap).forEach(function(k){rfmap[k]='';});
+    capMap={};roleColorIdx={};window.Dpeople=[];initCondState();
+    disp={showRole:true,showGrade:true,showSchool:false,showChurch:false,showFellow:false,showRegion:false};
+    ge('D_upload').style.display='block';ge('D_main').style.display='none';
+    ge('D_mapArea').style.display='none';ge('D_roomMapArea').style.display='none';
+    ge('D_capArea').style.display='none';ge('D_infoBox').style.display='none';
+    ge('D_fPeople').value='';ge('D_fRoom').value='';
+    ge('D_fnPeople').style.display='none';ge('D_fnRoom').style.display='none';
+  }
+  return {drop:drop,pickFile:pickFile,confirmPeople:confirmPeople,confirmRoom:confirmRoom,
+    skipRoom:skipRoom,finish:finish,backToColMap:backToColMap,toggleStrat:toggleStrat,setDisp:setDisp,
+    render:render,run:run,setMode:setMode,toggleCond:toggleCond,
+    sortStart:sortStart,sortEnd:sortEnd,sortOver:sortOver,sortDrop:sortDrop,
+    dragStart:dragStart,dragEnd:dragEnd,dragOver:dragOver,drop2:drop2,
+    addRoom:addRoom,removeRoom:removeRoom,renameRoom:renameRoom,dl:dl,reset:reset,
+    setView:setViewD,setStatDim:setStatDimD,setStatName:setStatNameD,dlStats:dlStatsD,
+    doAssign:doAssign,roomDesc:roomDesc,cleanFellow:cleanFellow};
+})();
+</script>
+</body>
+</html>
