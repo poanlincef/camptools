@@ -222,6 +222,10 @@ body{font-family:system-ui,sans-serif;background:#f5f5f5;min-height:100vh}
 .chip[data-g="女"]{border-left:3px solid var(--c-girl);border-radius:0 7px 7px 0}
 .chip.dragging{opacity:.3}
 .chip.is-mentor{background:#e8f3ee;border-color:#9fcdb5}
+.chip.is-mentor[data-g="男"]{border-left:4px solid var(--c-boy);background:#e8f0fa}
+.chip.is-mentor[data-g="女"]{border-left:4px solid var(--c-girl);background:#fbeaf1}
+.gsym{font-size:11px;font-weight:700;margin-left:2px}
+.gsym.m{color:var(--c-boy)}.gsym.f{color:var(--c-girl)}
 .new-pill{display:inline-block;font-size:9px;padding:0 5px;border-radius:7px;background:var(--c-yellow);color:var(--c-dark);font-weight:600;margin-left:2px;vertical-align:middle}
 .mentor-pill{display:inline-block;font-size:9px;padding:0 5px;border-radius:7px;background:var(--c-mentor-bg);color:#fff;font-weight:600;margin-left:2px;vertical-align:middle}
 /* capacity */
@@ -441,6 +445,12 @@ body{font-family:system-ui,sans-serif;background:#f5f5f5;min-height:100vh}
                 <option value="church">優先跟學生同教會（其次同學校）</option>
                 <option value="school">優先跟學生同學校（其次同教會）</option>
               </select>
+              <select id="G_mentorGender" style="font-size:12px;padding:4px 6px;border:1px solid #cdd8d3;border-radius:6px;background:#fff">
+                <option value="none">性別：不考慮</option>
+                <option value="spread">男女平均打散到各組</option>
+                <option value="match">男生帶男生組、女生帶女生組</option>
+              </select>
+              <label style="font-size:12px"><input type="checkbox" id="G_mentorAge"> 年齡平均分散</label>
               <button class="btn-run-alt" onclick="G.assignMentors()">分配輔導</button>
               <span id="G_mentorInfo" style="font-size:11px;color:#7a5a00"></span>
             </div>
@@ -828,7 +838,7 @@ var G = (function() {
   var fmap={name:'',gender:'',group:'',grade:'',school:'',faith:'',church:'',fellowship:'',region:'',note:'',assignedCol:''};
   var mfmap={};
   var FLABELS={name:'姓名',gender:'性別',group:'組別（國高中）',grade:'年級',school:'學校',faith:'信仰狀況',church:'教會',fellowship:'團契',region:'地區',note:'分組備註（有填就不套用規則）',assignedCol:'小組欄（既有分組）'};
-  var MFLABELS={name:'姓名',gender:'性別',church:'教會',school:'高中／學校（要同校分組才需要）',faith:'信仰狀況',region:'地區'};
+  var MFLABELS={name:'姓名',gender:'性別',church:'教會',school:'高中／學校（要同校分組才需要）',age:'年齡／年級（要依年齡平均分散才需要）',faith:'信仰狀況',region:'地區'};
   var disp={showSchool:true,showGrade:true,showChurch:true,showFellow:true,showRegion:true};
   var DISP_OPTS=[
     {key:'showSchool',label:'學校',fk:'school'},{key:'showGrade',label:'年級',fk:'grade'},
@@ -879,7 +889,7 @@ var G = (function() {
     var AUTO = {name:['姓名','名字','name'],gender:['性別','gender'],group:['組別','group'],
       grade:['年級','grade'],school:['學校','school'],faith:['信仰','faith'],
       church:['教會','church'],fellowship:['團契','fellowship'],region:['地區','region'],
-      note:['分組備註','備註','註記','note'],assignedCol:['小組','assigned','分組']};
+      note:['分組備註','備註','註記','note'],age:['年齡','age','年級','出生'],assignedCol:['小組','assigned','分組']};
     var opts = ['（略過）'].concat(h);
     ge('G_colMap').innerHTML = Object.entries(labels).map(function(entry) {
       var k = entry[0], label = entry[1];
@@ -947,7 +957,9 @@ var G = (function() {
   function processMentors() {
     hasMentors = true;
     window.Gmentors = rawMentor.map(function(r, i) {
-      return {id:10000+i, name:r[mfmap.name]||'（未填）', gender:r[mfmap.gender]||'',
+      var g0=String(r[mfmap.gender]||'').trim();
+      var g1=g0.indexOf('男')>=0||/^m(ale)?$/i.test(g0)?'男':(g0.indexOf('女')>=0||/^f(emale)?$/i.test(g0)?'女':g0);
+      return {id:10000+i, name:r[mfmap.name]||'（未填）', gender:g1, age:String(r[mfmap.age]||'').trim(),
         church:r[mfmap.church]||'', school:r[mfmap.school]||'', faith:r[mfmap.faith]||'', region:r[mfmap.region]||'',
         raw:r, assigned:'', isMentor:true};
     });
@@ -1518,30 +1530,59 @@ var G = (function() {
     if(nx.length<2||ny.length<2)return false;
     return nx===ny||(nx.length>=3&&ny.indexOf(nx)>=0)||(ny.length>=3&&nx.indexOf(ny)>=0);
   }
+  function parseAge(v){
+    var t=String(v||'').trim();if(!t)return null;
+    var m=/\d+(\.\d+)?/.exec(t);if(m)return parseFloat(m[0]);
+    var cn={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7};
+    var m2=/[大研高國碩博]\s*([一二三四五六七])/.exec(t);
+    if(m2)return (/研|碩|博/.test(t)?4:0)+cn[m2[1]];
+    return null;
+  }
   function assignMentors() {
     var mentors=window.Gmentors||[],students=window.Gdata||[];
     var unassigned=mentors.filter(function(m){return !m.assigned;});
     if(!unassigned.length){alert('所有輔導已分組');return;}
     if(!groups.length){alert('請先建立小組');return;}
     var mode=ge('G_mentorMode')?ge('G_mentorMode').value:'random';
+    var gmode=ge('G_mentorGender')?ge('G_mentorGender').value:'none';
+    var ageOn=!!(ge('G_mentorAge')&&ge('G_mentorAge').checked);
     var gids=groups.map(function(g){return String(g.id);}),n=gids.length;
     var ex=gids.map(function(g){return mentors.filter(function(m){return m.assigned===g;}).length;});
     var quota=calcSizes(unassigned.length,n,ex);
     var info=ge('G_mentorInfo');
     var hasStu=students.some(function(d){return d.assigned;});
-    if(mode==='random'||!hasStu){
-      shuffle(unassigned).forEach(function(m){
-        var order=[],i;for(i=0;i<n;i++)if(quota[i]>0)order.push(i);
-        var gi=order[0];quota[gi]--;m.assigned=gids[gi];
-        // 輪流：把用過的往後排，達到均分
+    var notes=[];
+    if(!hasStu&&(mode!=='random'||gmode==='match')){notes.push('尚未分學員，教會／學校／男女帶組無法比對');}
+
+    // 各組的學生性別傾向
+    var label=gids.map(function(g){
+      var b=0,gi=0;
+      students.forEach(function(d){if(d.assigned===g){if(d.gender==='男')b++;else if(d.gender==='女')gi++;}});
+      var t=b+gi;
+      return t&&b/t>0.6?'男':(t&&gi/t>0.6?'女':'');
+    });
+    // 年齡：數字就取平均分散，否則依值分散
+    var ages=unassigned.concat(mentors.filter(function(m){return m.assigned;})).map(function(m){return parseAge(m.age);});
+    var numeric=ageOn&&ages.length&&ages.filter(function(a){return a!==null;}).length>=ages.length*0.6;
+    var nums=ages.filter(function(a){return a!==null;});
+    var mean=nums.length?nums.reduce(function(x,y){return x+y;},0)/nums.length:0;
+    var hasAge=ageOn&&unassigned.some(function(m){return m.age;});
+    if(ageOn&&!hasAge)notes.push('輔導沒有年齡／年級資料，已略過年齡分散');
+
+    // 每組目前狀態
+    var st=gids.map(function(g){
+      var o={gender:{},ageSum:0,ageN:0,ageVal:{}};
+      mentors.filter(function(m){return m.assigned===g;}).forEach(function(m){
+        o.gender[m.gender]=(o.gender[m.gender]||0)+1;
+        var a=parseAge(m.age);if(a!==null){o.ageSum+=a;o.ageN++;}
+        if(m.age)o.ageVal[m.age]=(o.ageVal[m.age]||0)+1;
       });
-      render();
-      if(info)info.textContent=(mode!=='random'&&!hasStu)?'尚未分學員，已改為隨機分配（先分學員再分輔導才能比對）。':'';
-      return;
-    }
+      return o;
+    });
     var priC=mode==='church',wC=priC?100:10,wS=priC?10:100;
     var cand=unassigned.map(function(m){
       var sc=gids.map(function(g){
+        if(mode==='random'||!hasStu)return {score:0,c:0,s:0};
         var c=0,sch=0;
         students.forEach(function(d){
           if(d.assigned!==g)return;
@@ -1554,28 +1595,48 @@ var G = (function() {
       return {m:m,sc:sc,max:mx,r:Math.random()};
     });
     cand.sort(function(a,b){return b.max-a.max||a.r-b.r;});
-    var stat={church:0,school:0,rand:0};
-    var rest=[];
+    var stat={matched:0,rand:0,gOk:0,gBad:0};
     cand.forEach(function(x){
-      var bi=-1,bs=0;
-      x.sc.forEach(function(v,i){
-        if(quota[i]>0&&v.score>bs){bs=v.score;bi=i;}
-      });
-      if(bi<0){rest.push(x.m);return;}
-      quota[bi]--;x.m.assigned=gids[bi];
-      if(x.sc[bi].c>0&&(priC||x.sc[bi].s===0))stat.church++;else stat.school++;
-    });
-    shuffle(rest).forEach(function(m){
-      var i;for(i=0;i<n;i++)if(quota[i]>0)break;
-      if(i<n){quota[i]--;m.assigned=gids[i];stat.rand++;}
+      var m=x.m,bi=-1,bs=-1e9,a=parseAge(m.age);
+      for(var i=0;i<n;i++){
+        if(quota[i]<=0)continue;
+        var v=x.sc[i].score;
+        if(gmode==='spread'&&m.gender)v-=(st[i].gender[m.gender]||0)*150;
+        if(gmode==='match'&&m.gender&&label[i]){v+=(label[i]===m.gender)?300:-3000;}
+        if(hasAge){
+          if(numeric&&a!==null){
+            var avg=(st[i].ageSum+a)/(st[i].ageN+1);
+            v-=Math.abs(avg-mean)*60;
+          } else if(m.age){v-=(st[i].ageVal[m.age]||0)*100;}
+        }
+        v+=Math.random()*0.5;
+        if(v>bs){bs=v;bi=i;}
+      }
+      if(bi<0)return;
+      quota[bi]--;m.assigned=gids[bi];
+      st[bi].gender[m.gender]=(st[bi].gender[m.gender]||0)+1;
+      if(a!==null){st[bi].ageSum+=a;st[bi].ageN++;}
+      if(m.age)st[bi].ageVal[m.age]=(st[bi].ageVal[m.age]||0)+1;
+      if(x.sc[bi].score>0)stat.matched++;else stat.rand++;
+      if(label[bi]&&m.gender){if(label[bi]===m.gender)stat.gOk++;else stat.gBad++;}
     });
     render();
-    if(info)info.textContent='輔導 '+unassigned.length+' 人：依'+(priC?'教會（其次學校）':'學校（其次教會）')+'配到同組 '+(stat.church+stat.school)+' 人，沒有可比對的 '+stat.rand+' 人隨機分配。';
+    if(info){
+      var msg=['輔導 '+unassigned.length+' 人'];
+      if(mode!=='random'&&hasStu)msg.push('依'+(priC?'教會（其次學校）':'學校（其次教會）')+'配到同組 '+stat.matched+' 人');
+      if(gmode==='spread'){
+        var cnts=gids.map(function(g,i){return (st[i].gender['男']||0)+'男'+(st[i].gender['女']||0)+'女';});
+        msg.push('男女已平均打散');
+      }
+      if(gmode==='match'&&hasStu)msg.push('男帶男／女帶女符合 '+stat.gOk+' 人'+(stat.gBad?'，<b>不符合 '+stat.gBad+' 人（該性別輔導人數不夠）</b>':''));
+      if(hasAge)msg.push('已考量年齡平均分散');
+      info.innerHTML=msg.join('；')+(notes.length?'。<br>'+notes.join('；'):'')+'。';
+    }
   }
   function chipHTML(d) {
     var cross=isXian(d)?CROSS_SVG:'';
     var newMark=d.isNew?'<span class="new-pill">新</span>':'';
-    var mentorMark=d.isMentor?'<span class="mentor-pill">輔</span>':'';
+    var mentorMark=d.isMentor?'<span class="mentor-pill">輔</span>'+(d.gender==='男'?'<span class="gsym m">♂</span>':(d.gender==='女'?'<span class="gsym f">♀</span>':'')):'';
     var meta=[];
     if(!d.isMentor){
       if(disp.showGrade&&d.grade)meta.push(d.group?d.group.replace('組','')+d.grade:d.grade);
@@ -1636,7 +1697,7 @@ var G = (function() {
       var ni=members.filter(function(d){return d.isNew;}).length;
       var newBadge=ni?'<span class="new-badge-grp">+'+ni+'新</span>':'';
       var mSec=hasMentors?
-        '<div class="mentor-divider"><span class="mentor-divider-label">輔導</span><span class="mentor-divider-count">'+gMentors.length+' 人</span></div>'+
+        '<div class="mentor-divider"><span class="mentor-divider-label">輔導</span><span class="mentor-divider-count">'+gMentors.length+' 人'+(gMentors.length?'（男'+gMentors.filter(function(m){return m.gender==='男';}).length+' 女'+gMentors.filter(function(m){return m.gender==='女';}).length+'）':'')+'</span></div>'+
         '<div class="mentor-body" ondragover="G.dragOver(event,this)" ondrop="G.drop2(event,'+g.id+',\'mentor\')">'+
         (gMentors.length?gMentors.map(chipHTML).join(''):'<span style="font-size:11px;color:#9fc4b0;padding:2px">拖曳至此</span>')+'</div>':'';
       return '<div class="group-col">'+
@@ -1811,30 +1872,29 @@ var G = (function() {
   function gname(id){return id?(groups.find(function(g){return String(g.id)===String(id);})||{name:''}).name:'';}
   function dl(mode){
     var data=window.Gdata||[],mentors=window.Gmentors||[];
-    var ah=fmap.assignedCol||'小組',bh=fmap.assignedCol?headers:headers.concat(['小組']);
-    var sRows=data.map(function(d){return bh.map(function(h){
-      if(h===ah||(!fmap.assignedCol&&h==='小組'))return gname(d.assigned);
-      if(h===fmap.name)return d.name; return d.raw[h]||'';
-    });});
+    // A 欄＝小組，B 欄＝身份，後面接原本的欄位（既有的小組欄不重複輸出）
+    var rest=headers.filter(function(h){return h!==fmap.assignedCol&&h!=='小組';});
+    var rowOf=function(x,role){
+      return [gname(x.assigned),role].concat(rest.map(function(h){
+        if(h===fmap.name)return x.name;
+        return (x.raw&&x.raw[h])||'';
+      }));
+    };
+    var head=['小組','身份'].concat(rest);
+    var sRows=data.map(function(d){return rowOf(d,'學員');});
     if(mode==='merged'){
-      var mh=['身份'].concat(bh);
-      var allRows=sRows.map(function(r){return['學員'].concat(r);});
-      if(hasMentors)mentors.forEach(function(m){
-        allRows.push(['輔導'].concat(bh.map(function(h){
-          if(h===ah||(!fmap.assignedCol&&h==='小組'))return gname(m.assigned);
-          if(h===fmap.name)return m.name; return m.raw[h]||'';
-        })));
-      });
-      triggerDl(makeCSV(allRows,mh),'分組結果_合併_'+nowTs()+'.csv');
+      var allRows=sRows.slice();
+      if(hasMentors)mentors.forEach(function(m){allRows.push(rowOf(m,'輔導'));});
+      triggerDl(makeCSV(allRows,head),'分組結果_合併_'+nowTs()+'.csv');
     } else {
-      triggerDl(makeCSV(sRows,bh),'分組結果_學員_'+nowTs()+'.csv');
+      triggerDl(makeCSV(sRows,head),'分組結果_學員_'+nowTs()+'.csv');
       if(hasMentors){
-        var mRows=mentors.map(function(m){return[gname(m.assigned),m.name,m.gender,m.church||'',m.region||''];});
-        setTimeout(function(){triggerDl(makeCSV(mRows,['小組','姓名','性別','教會','地區']),'分組結果_輔導_'+nowTs()+'.csv');},300);
+        var mRows=mentors.map(function(m){return[gname(m.assigned),'輔導',m.name,m.gender,m.church||'',m.school||'',m.region||''];});
+        setTimeout(function(){triggerDl(makeCSV(mRows,['小組','身份','姓名','性別','教會','學校','地區']),'分組結果_輔導_'+nowTs()+'.csv');},300);
       }
     }
   }
-  function reset(){
+    function reset(){
     rawData=[];headers=[];rawMentor=[];mentorHeaders=[];groups=[];nextGid=1;dragId=null;dragType=null;
     hasMentors=false;pendStudent=null;pendMentor=null;
     Object.keys(fmap).forEach(function(k){fmap[k]='';});mfmap={};
@@ -2678,16 +2738,19 @@ var D = (function() {
   function getRoomName(id){return id?((rooms.find(function(r){return String(r.id)===String(id);})||{name:''}).name):'';}
   function dl(mode){
     var people=window.Dpeople||[];
-    var ah=fmap.assignedCol||'寢室',bh=fmap.assignedCol?pHeaders:pHeaders.concat(['寢室']);
-    var mkRows=function(list){return list.map(function(p){return bh.map(function(h){
-      if(h===ah||(!fmap.assignedCol&&h==='寢室'))return getRoomName(p.assigned);
-      if(h===fmap.name)return p.name;return p.raw[h]||'';
-    });});};
-    if(mode==='all')triggerDl(makeCSV(mkRows(people),bh),'分寢結果_'+nowTs()+'.csv');
-    else if(mode==='boy')triggerDl(makeCSV(mkRows(people.filter(function(p){return p.gender==='男';})),bh),'分寢結果_男生_'+nowTs()+'.csv');
-    else triggerDl(makeCSV(mkRows(people.filter(function(p){return p.gender==='女';})),bh),'分寢結果_女生_'+nowTs()+'.csv');
+    // A 欄＝寢室，B 欄＝身份，後面接原本的欄位（既有的寢室欄、身份欄不重複輸出）
+    var rest=pHeaders.filter(function(h){return h!==fmap.assignedCol&&h!==fmap.role&&h!=='寢室';});
+    var head=['寢室','身份'].concat(rest);
+    var mkRows=function(list){return list.map(function(p){
+      return [getRoomName(p.assigned),p.role||''].concat(rest.map(function(h){
+        if(h===fmap.name)return p.name;return (p.raw&&p.raw[h])||'';
+      }));
+    });};
+    if(mode==='all')triggerDl(makeCSV(mkRows(people),head),'分寢結果_'+nowTs()+'.csv');
+    else if(mode==='boy')triggerDl(makeCSV(mkRows(people.filter(function(p){return p.gender==='男';})),head),'分寢結果_男生_'+nowTs()+'.csv');
+    else triggerDl(makeCSV(mkRows(people.filter(function(p){return p.gender==='女';})),head),'分寢結果_女生_'+nowTs()+'.csv');
   }
-  function reset(){
+    function reset(){
     rawPeople=[];pHeaders=[];rawRooms=[];rHeaders=[];rooms=[];nextRid=1;dragId=null;pendRoom=null;
     Object.keys(fmap).forEach(function(k){fmap[k]='';});Object.keys(rfmap).forEach(function(k){rfmap[k]='';});
     capMap={};roleColorIdx={};window.Dpeople=[];initCondState();
