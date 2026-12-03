@@ -1872,25 +1872,25 @@ var G = (function() {
   function gname(id){return id?(groups.find(function(g){return String(g.id)===String(id);})||{name:''}).name:'';}
   function dl(mode){
     var data=window.Gdata||[],mentors=window.Gmentors||[];
-    // A 欄＝小組，B 欄＝身份，後面接原本的欄位（既有的小組欄不重複輸出）
-    var rest=headers.filter(function(h){return h!==fmap.assignedCol&&h!=='小組';});
-    var rowOf=function(x,role){
-      return [gname(x.assigned),role].concat(rest.map(function(h){
-        if(h===fmap.name)return x.name;
-        return (x.raw&&x.raw[h])||'';
-      }));
+    // A 欄＝小組、B 欄＝身份（新增），其餘欄位與順序完全照原本上傳的檔案，不做修改
+    // （原本若已有「小組欄」，因為已被 A 欄取代，不重複輸出）
+    var sHead=headers.filter(function(h){return h!==fmap.assignedCol;});
+    var mHead=mentorHeaders.filter(function(h){return h!==fmap.assignedCol;});
+    var rowOf=function(x,role,cols){
+      return [gname(x.assigned),role].concat(cols.map(function(h){return (x.raw&&x.raw[h])||'';}));
     };
-    var head=['小組','身份'].concat(rest);
-    var sRows=data.map(function(d){return rowOf(d,'學員');});
     if(mode==='merged'){
-      var allRows=sRows.slice();
-      if(hasMentors)mentors.forEach(function(m){allRows.push(rowOf(m,'輔導'));});
-      triggerDl(makeCSV(allRows,head),'分組結果_合併_'+nowTs()+'.csv');
+      // 合併：學員欄位在前（原順序），輔導檔多出來的欄位接在後面；兩邊同名欄位放同一欄
+      var cols=sHead.slice();
+      if(hasMentors)mHead.forEach(function(h){if(cols.indexOf(h)<0)cols.push(h);});
+      var allRows=data.map(function(d){return rowOf(d,'學員',cols);});
+      if(hasMentors)mentors.forEach(function(m){allRows.push(rowOf(m,'輔導',cols));});
+      triggerDl(makeCSV(allRows,['小組','身份'].concat(cols)),'分組結果_合併_'+nowTs()+'.csv');
     } else {
-      triggerDl(makeCSV(sRows,head),'分組結果_學員_'+nowTs()+'.csv');
+      triggerDl(makeCSV(data.map(function(d){return rowOf(d,'學員',sHead);}),['小組','身份'].concat(sHead)),'分組結果_學員_'+nowTs()+'.csv');
       if(hasMentors){
-        var mRows=mentors.map(function(m){return[gname(m.assigned),'輔導',m.name,m.gender,m.church||'',m.school||'',m.region||''];});
-        setTimeout(function(){triggerDl(makeCSV(mRows,['小組','身份','姓名','性別','教會','學校','地區']),'分組結果_輔導_'+nowTs()+'.csv');},300);
+        var mRows=mentors.map(function(m){return rowOf(m,'輔導',mHead);});
+        setTimeout(function(){triggerDl(makeCSV(mRows,['小組','身份'].concat(mHead)),'分組結果_輔導_'+nowTs()+'.csv');},300);
       }
     }
   }
@@ -2738,13 +2738,11 @@ var D = (function() {
   function getRoomName(id){return id?((rooms.find(function(r){return String(r.id)===String(id);})||{name:''}).name):'';}
   function dl(mode){
     var people=window.Dpeople||[];
-    // A 欄＝寢室，B 欄＝身份，後面接原本的欄位（既有的寢室欄、身份欄不重複輸出）
-    var rest=pHeaders.filter(function(h){return h!==fmap.assignedCol&&h!==fmap.role&&h!=='寢室';});
+    // A 欄＝寢室、B 欄＝身份（新增），其餘欄位與順序照原本上傳的檔案，不做修改
+    var rest=pHeaders.filter(function(h){return h!==fmap.assignedCol;});
     var head=['寢室','身份'].concat(rest);
     var mkRows=function(list){return list.map(function(p){
-      return [getRoomName(p.assigned),p.role||''].concat(rest.map(function(h){
-        if(h===fmap.name)return p.name;return (p.raw&&p.raw[h])||'';
-      }));
+      return [getRoomName(p.assigned),p.role||''].concat(rest.map(function(h){return (p.raw&&p.raw[h])||'';}));
     });};
     if(mode==='all')triggerDl(makeCSV(mkRows(people),head),'分寢結果_'+nowTs()+'.csv');
     else if(mode==='boy')triggerDl(makeCSV(mkRows(people.filter(function(p){return p.gender==='男';})),head),'分寢結果_男生_'+nowTs()+'.csv');
