@@ -290,6 +290,23 @@ body{font-family:system-ui,sans-serif;background:#f5f5f5;min-height:100vh}
 .home-footer{font-size:11px;color:#bbb;margin-top:8px;text-align:center}
 .mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;margin-bottom:20px}
 @media(max-width:480px){.mode-cards{grid-template-columns:1fr}}
+
+.btn-help{font-size:11px;padding:3px 10px;border:1px solid rgba(255,255,255,.4);border-radius:5px;background:transparent;color:rgba(255,255,255,.9);cursor:pointer;margin-left:auto}
+.btn-help:hover{background:rgba(255,255,255,.12)}
+.help-link{font-size:12px;color:#4e937a;cursor:pointer;text-decoration:underline}
+#helpModal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:16px}
+#helpModal .hm-box{background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:86vh;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+#helpModal .hm-head{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid #eee}
+#helpModal .hm-head b{font-size:15px;color:#2d4a3e}
+#helpModal .hm-tabs{display:flex;gap:6px;margin-left:auto}
+#helpModal .hm-tab{font-size:12px;padding:4px 12px;border:1px solid #cdd8d3;border-radius:14px;background:#fff;cursor:pointer;color:#4e937a}
+#helpModal .hm-tab.on{background:#4e937a;color:#fff;border-color:#4e937a}
+#helpModal .hm-body{padding:14px 18px;overflow:auto;font-size:13px;line-height:1.7;color:#333}
+#helpModal .hm-step{display:flex;gap:10px;margin-bottom:12px}
+#helpModal .hm-n{flex:0 0 24px;height:24px;border-radius:50%;background:#4e937a;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
+#helpModal .hm-step small{display:block;color:#777;font-size:12px}
+#helpModal .hm-foot{padding:10px 18px;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#999}
+#helpModal .hm-close{font-size:12px;padding:5px 16px;border:none;border-radius:6px;background:#4e937a;color:#fff;cursor:pointer}
 </style>
 </head>
 <body>
@@ -298,7 +315,20 @@ body{font-family:system-ui,sans-serif;background:#f5f5f5;min-height:100vh}
   <img src="https://www.cef.tw/s_www/images/icon_cef.png" onerror="this.style.display='none'" alt="">
   <h1 id="hTitle">營會工具箱</h1>
   <span class="header-mode" id="hMode"></span>
+  <button class="btn-help" onclick="openHelp()">❓ 使用教學</button>
   <button class="btn-home" id="btnHome" style="display:none" onclick="goHome()">← 返回首頁</button>
+</div>
+
+
+<div id="helpModal" onclick="if(event.target===this)closeHelp()">
+  <div class="hm-box">
+    <div class="hm-head"><b>📖 使用教學</b>
+      <div class="hm-tabs"><button class="hm-tab on" id="hmTabG" onclick="helpTab('G')">分組工具</button><button class="hm-tab" id="hmTabD" onclick="helpTab('D')">分寢工具</button></div>
+    </div>
+    <div class="hm-body" id="hmBody"></div>
+    <div class="hm-foot"><label style="cursor:pointer;color:#555"><input type="checkbox" id="hmNever"> 之後不再顯示</label><button class="hm-close" onclick="closeHelp()">我知道了</button></div>
+    <div style="padding:0 18px 10px;font-size:10px;color:#aaa">本工具不儲存學員資料；僅在瀏覽器記錄「是否略過教學」這一項設定。可隨時按右上角「使用教學」重看。</div>
+  </div>
 </div>
 
 <!-- 首頁 -->
@@ -847,6 +877,49 @@ function startMode(mode) {
   }
   ge('btnHome').style.display = 'inline-block';
 }
+
+var HELP={
+G:[
+['準備檔案','從 Google 表單回覆試算表：檔案 → 下載 → 逗號分隔值 (.csv) 或 Excel (.xlsx)。Excel 只會讀第一個分頁。<small>至少要有「姓名」；有性別、年級、學校、教會會分得更準。輔導名單可以另外上傳（可選）。</small>'],
+['上傳並對應欄位','把檔案拖進「學員」框（輔導拖進右邊框），確認欄位對應是否正確，不需要的選「略過」，按「確認」。<small>若檔案裡已有「小組」欄，會視為既有分組，只替新增的學員分組。</small>'],
+['設定學員分組條件','在「⚡ 自動分組」設定組數與起始組號，每個條件選「不設定／全部同組／部分同組（不落單）／拆開」，用 ▲▼ 調整優先順序。<small>「國高中」固定在最上面，選「完全分開」就是鐵律，國中生和高中生不會同組。</small>'],
+['分組備註會自動讀取','備註寫「A跟B一起」「ABCD要一起」「某某教會一組」「不希望跟某某同組」，系統會優先照備註分，不套用上面的規則。<small>看不懂的備註（健康、行政等）會直接忽略；姓名要寫全名才認得出來。</small>'],
+['執行與手動調整','按「執行學員分組」；想重來按「全部重新分組」。要換組可以拖曳名片，或點名片後選擇要移到哪一組。<small>下方統計表會顯示每組的教會／學校組成與男女人數，可勾選顯示名字。</small>'],
+['分配輔導','上傳輔導名單後，用「輔導分配條件」表選同教會、同學校、男女、年齡，再按「分配輔導」。<small>輔導備註（例如「帶○○教會組」「只能擔任第三位輔導」）會優先採用。</small>'],
+['下載並匯回表格','按下載，A 欄是小組、B 欄是身份，其餘欄位與順序完全維持原檔，可直接匯入雲端表格。<small>關掉頁面資料就消失，下載前請先存檔。</small>']
+],
+D:[
+['準備檔案','下載全體人員名單（學員與輔導，要有姓名、性別、身份）CSV 或 Excel。'],
+['上傳並對應欄位','拖進上傳框、確認欄位對應後按「確認」。'],
+['設定寢室與人數','依身份設定每間房間人數，男女寢分開。'],
+['同寢條件','系統會優先把同教會、同學校、同團契、同小組的人排在一起，盡量不讓人落單。<small>備註寫「要跟某某同寢」「不要跟某某同寢」也會讀取。</small>'],
+['執行與調整','按執行自動分寢，之後可拖曳調整，下方統計表會顯示每間的組成。'],
+['下載並匯回表格','下載結果，A 欄是寢室、B 欄是身份，其餘欄位維持原樣。']
+]};
+var helpCur='G';
+function helpTab(k){
+  helpCur=k;
+  document.getElementById('hmTabG').className='hm-tab'+(k==='G'?' on':'');
+  document.getElementById('hmTabD').className='hm-tab'+(k==='D'?' on':'');
+  document.getElementById('hmBody').innerHTML=HELP[k].map(function(x,i){
+    return '<div class="hm-step"><div class="hm-n">'+(i+1)+'</div><div><b>'+x[0]+'</b><br>'+x[1]+'</div></div>';
+  }).join('');
+}
+function openHelp(k){
+  if(!k){var d=document.getElementById('pageDorm');k=(d&&d.style.display!=='none'&&/\bactive\b/.test(d.className||''))?'D':'G';}
+  helpTab(k);document.getElementById('helpModal').style.display='flex';
+}
+function closeHelp(){
+  document.getElementById('helpModal').style.display='none';
+  var c=document.getElementById('hmNever');
+  try{ if(c&&c.checked)localStorage.setItem('campHelpHide','1'); else if(c&&!c.checked)localStorage.removeItem('campHelpHide'); }catch(e){}
+}
+(function(){
+  var hide=false;
+  try{hide=localStorage.getItem('campHelpHide')==='1';}catch(e){}
+  var c=document.getElementById('hmNever');if(c)c.checked=hide;
+  if(!hide)openHelp('G');
+})();
 function goHome() {
   ge('pageHome').style.display = 'flex';
   ge('pageGroup').classList.remove('active');
