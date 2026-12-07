@@ -721,7 +721,35 @@ function xlsxToText(buf, cb, fail) {
     var m = /^xl\/worksheets\/sheet(\d+)\.xml$/.exec(n);
     if (m && parseInt(m[1], 10) < best) { best = parseInt(m[1], 10); sheetName = n; }
   });
-  if (!sheetName) { fail(new Error('no sheet')); return; }
+  var fallbackSheet = sheetName;
+  // 以活頁簿(workbook.xml)實際列出的工作表為準：刪掉其他分頁後，檔案裡可能殘留舊的 sheet 檔，不能直接取編號最小的
+  getFile('xl/workbook.xml', function(wb) {
+    getFile('xl/_rels/workbook.xml.rels', function(rels) {
+      var chosen = null;
+      if (wb && rels) {
+        var relMap = {}, rm2, rre2 = /<Relationship\b([^>]*?)\/?>/g;
+        while ((rm2 = rre2.exec(rels))) {
+          var rid = /\bId="([^"]+)"/.exec(rm2[1]), tg = /\bTarget="([^"]+)"/.exec(rm2[1]);
+          if (rid && tg) relMap[rid[1]] = tg[1];
+        }
+        var sm2, sre2 = /<sheet\b([^>]*?)\/?>/g;
+        while ((sm2 = sre2.exec(wb))) {
+          var at = sm2[1];
+          if (/\bstate="(hidden|veryHidden)"/.test(at)) continue;
+          var ri = /\br:id="([^"]+)"/.exec(at) || /\bid="([^"]+)"/.exec(at);
+          var tgt = ri ? relMap[ri[1]] : null;
+          if (!tgt) continue;
+          tgt = tgt.replace(/^\//, '');
+          var full = /^xl\//.test(tgt) ? tgt : 'xl/' + tgt;
+          if (ents[full]) { chosen = full; break; }
+        }
+      }
+      sheetName = chosen || fallbackSheet;
+      if (!sheetName) { fail(new Error('no sheet')); return; }
+      readSheet();
+    });
+  });
+  function readSheet() {
   getFile('xl/sharedStrings.xml', function(ss) {
     var strs = [];
     if (ss) {
@@ -756,6 +784,7 @@ function xlsxToText(buf, cb, fail) {
       cb(rows.map(function(r) { return r.map(q).join(','); }).join('\n'));
     });
   });
+  }
 }
 function readFile(file, cb) {
   var r = new FileReader();
