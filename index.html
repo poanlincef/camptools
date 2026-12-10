@@ -327,7 +327,7 @@ body{font-family:system-ui,sans-serif;background:#f5f5f5;min-height:100vh}
     </div>
     <div class="hm-body" id="hmBody"></div>
     <div class="hm-foot"><label style="cursor:pointer;color:#555"><input type="checkbox" id="hmNever"> 之後不再顯示</label><button class="hm-close" onclick="closeHelp()">我知道了</button></div>
-    <div style="padding:0 18px 10px;font-size:10px;color:#aaa">本工具不儲存學員資料；僅在瀏覽器記錄「是否略過教學」這一項設定。可隨時按右上角「使用教學」重看。</div>
+    <div style="padding:0 18px 10px;font-size:10px;color:#aaa">本工具不儲存任何上傳之資料，使用完畢後請自行下載儲存。<br>瀏覽器會自行記錄「是否略過教學」的設定，可隨時按右上角「使用教學」重看。</div>
   </div>
 </div>
 
@@ -955,6 +955,7 @@ var G = (function() {
     {fk:'grade',label:'年級',pre:'同年級',mode:'none'},
     {fk:'gender',label:'男女',pre:'',mode:'none',onlySpread:true}
   ];
+  var techMode='merge';   // merge＝高中／五專／高職視為同一類；tech＝高中、技職(五專＋高職)分開；all＝三者各自分開
   var splitMode='split';   // split＝國高中完全分開（鐵律）；free＝不限制
   var MODE_TXT={none:'不設定',all:'全部同組',partial:'部分同組（不落單）',spread:'拆開到不同組'};
   function isXian(d) { return d.faith === '基督教'; }
@@ -1120,6 +1121,17 @@ var G = (function() {
     }).join('');
   }
   function setDisp(k,v) { disp[k]=v; render(); }
+  function stageKey(raw){
+    var v=String(raw||'').trim();if(!v)return '';
+    if(/國/.test(v))return '國中';
+    var z=/專/.test(v),j=/職|高工|高商/.test(v);
+    if(!(z||j||/高/.test(v)))return v;
+    if(techMode==='merge')return '高中';
+    if(techMode==='tech')return (z||j)?'技職':'高中';
+    return z?'五專':(j?'高職':'高中');
+  }
+  function hasTech(){return (window.Gdata||[]).some(function(d){return /專|職/.test(String(d.group||''));});}
+  function setTech(v){techMode=v;buildStratPanel();}
   function hasGroupSplit(){
     var v={};(window.Gdata||[]).forEach(function(d){var x=String(d.group||'').trim();if(x)v[x]=1;});
     return Object.keys(v).length>=2;
@@ -1145,8 +1157,15 @@ var G = (function() {
       '<option value="split"'+(splitMode==='split'?' selected':'')+'>國高中完全分開（鐵律，不可混組）</option>'+
       '<option value="free"'+(splitMode==='free'?' selected':'')+'>不限制（國高中可以同組）</option></select>'+
       (hg?'':' <span style="color:#aaa;font-size:11px">（資料中沒有國中／高中之分）</span>')+'</td></tr>';
+    var techRow='';
+    if(hg&&hasTech()){
+      techRow='<tr class="'+(splitMode==='split'?'on':'off')+'"><td></td><td style="font-weight:600">高中組內</td><td><select onchange="G.setTech(this.value)">'+
+        '<option value="merge"'+(techMode==='merge'?' selected':'')+'>高中、五專、高職視為同一類（一起分組）</option>'+
+        '<option value="tech"'+(techMode==='tech'?' selected':'')+'>高中／技職（五專＋高職）分開</option>'+
+        '<option value="all"'+(techMode==='all'?' selected':'')+'>高中、五專、高職各自分開</option></select></td></tr>';
+    }
     var pm=ge('G_pieceMax')?ge('G_pieceMax').value:'3';
-    ge('G_stratTable').innerHTML='<table class="st-table"><tr><th>優先序</th><th>條件</th><th>做法</th></tr>'+fixed+rows+'</table>'+
+    ge('G_stratTable').innerHTML='<table class="st-table"><tr><th>優先序</th><th>條件</th><th>做法</th></tr>'+fixed+techRow+rows+'</table>'+
       '<div style="font-size:11px;color:#666;margin-top:6px;line-height:1.6">'+
       '▲▼ 調整優先序：越上面越優先被滿足（同組／部分同組看優先序；拆開不受影響）。人數平均（每組差 ≤1）永遠是第一優先。<br>'+
       '「部分同組」：同值的人分成幾塊，每塊至少 2 人、不讓任何人落單，且不同塊盡量放到不同組。每塊最多 '+
@@ -1542,9 +1561,9 @@ var G = (function() {
     var pieceMax=Math.max(2,parseInt(ge('G_pieceMax')&&ge('G_pieceMax').value,10)||3);
 
     // 國高中分開：鐵律。勾選，或資料裡同時有國中與高中時一律強制
-    var distinctG={};data.forEach(function(d){var v=String(d.group||'').trim();if(v)distinctG[v]=1;});
+    var distinctG={};data.forEach(function(d){var v=stageKey(d.group);if(v)distinctG[v]=1;});
     var splitByGroup=Object.keys(distinctG).length>=2&&splitMode==='split';
-    var labelOf=function(d){return splitByGroup?(String(d.group||'').trim()||'（未填）'):'*';};
+    var labelOf=function(d){return splitByGroup?(stageKey(d.group)||'（未填）'):'*';};
 
     // 先決定每個學制分到哪些小組（備註、分組都只能在自己學制的小組內進行）
     var plan={};
@@ -2113,7 +2132,7 @@ var G = (function() {
     toggleStrat:toggleStrat,setDisp:setDisp,updateHint:updateHint,render:render,run:run,
     assignMentors:assignMentors,mMove:mMove,dragStart:dragStart,dragEnd:dragEnd,dragOver:dragOver,
     drop2:drop2,addGroup:addGroup,removeGroup:removeGroup,renameGroup:renameGroup,dl:dl,reset:reset,
-    setView:setView,dlStats:dlStats,rerunAll:rerunAll,renumber:renumber,chipMenu:chipMenu,moveTo:moveTo,setStatCol:setStatCol,setMode:setMode,setSplit:setSplit,setStatDim:setStatDim,moveStrat:moveStrat};
+    setView:setView,dlStats:dlStats,rerunAll:rerunAll,setTech:setTech,renumber:renumber,chipMenu:chipMenu,moveTo:moveTo,setStatCol:setStatCol,setMode:setMode,setSplit:setSplit,setStatDim:setStatDim,moveStrat:moveStrat};
 })();
 
 // ═══════════════════════════════════════
